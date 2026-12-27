@@ -1,0 +1,124 @@
+order,design,measure,comparison,average_1,average_2,difference,p_as_given,se,se_from,chance_if_different_scorers,chance_reversed,gap_that_undoes_it,chance_half_spread,chance_two_scorers_each,"chance_without, Dreem healthy","chance_without, Dreem apnea","chance_without, Wearanize+",counted
+29,separate groups,n1_share,control vs apnea with low arousal threshold,17.5,24.3,6.8,<0.05,3.469,p limit,0.49993,0.0050881,0.00076,0.49986,0.4999,0.49995,0.49983,0.49993,True
+35,one sample split,n3,insomnia without vs with chronic pain,1.5,0,-1.5,0.018,0.6341,exact p,0.49506,0.44752,0.25716,0.49013,0.49302,0.49565,0.49406,0.49524,False
+35,one sample split,n3_share,insomnia without vs with chronic pain,0.5,0,-0.5,0.033,0.2345,exact p,0.49659,0.41969,0.04038,0.49319,0.49518,0.4971,0.4953,0.49678,False
+20,separate groups,efficiency,healthy vs severe insomnia,88,77,-11,<0.05,3.105,SDs and group sizes,0.093427,0.00038629,4.9142,0.009429,0.037029,0.14582,0.13352,0.040602,True
+20,separate groups,waso,healthy vs severe insomnia,36,90.25,54.25,<0.05,17.17,SDs and group sizes,0.08024,5.395e-05,20.597,0.0067954,0.029384,0.11611,0.12678,0.039667,True
+22,one sample split,n1_share,without vs with hypercapnia,20,12,-8,0.001,2.431,exact p,0.23036,0.0070069,3.2352,0.078844,0.15208,0.29066,0.061274,0.23917,True
+22,one sample split,n2_share,without vs with hypercapnia,55.5,67,11.5,0.005,4.097,exact p,0.26368,0.0024594,3.4699,0.11054,0.18839,0.30566,0.15118,0.27629,True
+22,one sample split,efficiency,without vs with hypercapnia,79.3,85.5,6.2,0.033,2.908,exact p,0.44378,0.0035823,0.50032,0.38885,0.4208,0.45459,0.45189,0.42208,True
+33,one sample split,tst,group 1 vs group 2,320,331.61,11.61,0.041,5.681,exact p,0.48897,0.10341,0.47524,0.47795,0.48441,0.49094,0.49065,0.48492,True
+33,one sample split,n2,group 1 vs group 2,116.6,146.28,29.68,0.029,13.59,exact p,0.44603,0.014778,3.0436,0.39321,0.42395,0.44517,0.44654,0.44779,True
+33,one sample split,n2_share,group 1 vs group 2,30.63,39.01,8.38,0.028,3.814,exact p,0.43386,0.0074296,0.90456,0.36982,0.40696,0.44661,0.38825,0.43782,True
+33,one sample split,efficiency,group 1 vs group 2,81.27,86.23,4.96,0.007,1.839,exact p,0.35134,0.017211,1.3556,0.22541,0.29544,0.37914,0.37226,0.29861,True
+24,one sample split,tst,men vs women,420.3,449.3,29,statistic 3.6,8.056,test statistic,0.2249,0.012628,13.21,0.074263,0.14639,0.26825,0.262,0.1549,True
+24,one sample split,efficiency,men vs women,82.3,83.3,1,statistic 2.9,0.3448,test statistic,0.46349,0.31888,0.32419,0.42733,0.44845,0.47052,0.46877,0.44928,True
+10,one sample split,n1_share,women vs men,13.27,19.8,6.53,0.021,2.829,exact p,0.40987,0.0091505,0.98516,0.32502,0.37381,0.43232,0.29816,0.41326,True
+10,one sample split,n3_share,women vs men,14.16,2.19,-11.97,<0.001,2.686,SDs and group sizes,0.089442,0.0022881,6.7054,0.0085766,0.034647,0.13004,0.047551,0.10204,False
+3,same or randomised people,tst,training: before vs after,383.6,485,101.4,statistic 4.683,21.65,test statistic,0.0032238,6.1681e-06,58.966,2.9821e-05,0.00037587,0.015747,0.014115,0.0006439,True
+3,same or randomised people,rem,training: before vs after,45.3,72.5,27.2,statistic 2.570,10.58,test statistic,0.27387,0.00061617,6.4632,0.12156,0.20003,0.2312,0.32197,0.25921,True
+3,same or randomised people,rem_share,training: before vs after,9.9,14.4,4.5,statistic 2.520,1.786,test statistic,0.33139,0.002835,0.99944,0.19537,0.26982,0.2352,0.36782,0.33545,True
+3,same or randomised people,n2,training: before vs after,233,326.2,93.2,statistic 4.245,21.96,test statistic,0.023482,7.4942e-05,50.158,0.00064439,0.0049719,0.031183,0.033607,0.028039,True
+14,separate groups,n1_share,depression vs healthy,13.2,9.65,-3.55,statistic 2.21,1.606,test statistic,0.46289,0.072566,0.40224,0.42615,0.44761,0.47222,0.41331,0.4643,True
+14,separate groups,n3_share,depression vs healthy,12.3,23.4,11.1,statistic 3.06,3.627,test statistic,0.20405,0.0016552,3.9911,0.058347,0.12546,0.24194,0.13794,0.21716,True
+16,one sample split,efficiency,without vs with apnea,86.89,77.31,-9.58,0.014,3.899,exact p,0.29345,0.00036593,1.938,0.14447,0.22303,0.33083,0.32163,0.22711,True
+16,one sample split,tst,mild vs moderate to severe apnea,349.93,279.27,-70.66,0.005,25.17,exact p,0.11703,2.6068e-05,21.327,0.015571,0.052374,0.1666,0.15968,0.059062,True
+16,one sample split,efficiency,mild vs moderate to severe apnea,86.71,67.9,-18.81,<0.001,5.716,p limit,0.027155,5.4938e-06,7.6066,0.0008319,0.0060846,0.063865,0.05554,0.0074756,True
+16,one sample split,n3_share,mild vs moderate to severe apnea,37.28,50.19,12.91,0.030,5.949,exact p,0.39597,0.00023371,1.25,0.29999,0.35483,0.41115,0.35874,0.40154,True
+45,same or randomised people,n1,diagnostic vs treatment night,126,58.2,-67.8,0.026,30.46,exact p,0.31255,1.1467e-05,8.0984,0.16904,0.24625,0.35392,0.16859,0.32068,True
+45,same or randomised people,n2,diagnostic vs treatment night,116.4,132.6,16.2,0.025,7.228,exact p,0.46387,0.098569,2.0331,0.4281,0.44899,0.46329,0.46421,0.46506,True
+45,same or randomised people,n3,diagnostic vs treatment night,33.6,64.2,30.6,<0.001,9.299,p limit,0.27776,0.019435,12.374,0.12592,0.20453,0.30238,0.24254,0.28498,True
+45,same or randomised people,tst,diagnostic vs treatment night,393,372,-21,<0.001,6.382,p limit,0.31189,0.038024,8.4913,0.16815,0.24543,0.34379,0.33913,0.25277,True
+70,separate groups,n1_share,healthy vs severe apnea,2.6,9.4,6.8,<0.05,1.254,SDs and group sizes,0.16402,0.027448,4.3422,0.034274,0.088809,0.23244,0.027531,0.17373,False
+70,separate groups,n2_share,healthy vs severe apnea,64.3,73.3,9,<0.05,1.756,SDs and group sizes,0.15988,0.021397,5.5582,0.032235,0.085298,0.21264,0.062473,0.17491,True
+70,separate groups,n2_share,mild to moderate vs severe apnea,67.9,73.3,5.4,<0.05,2.212,SDs and group sizes,0.42233,0.049101,1.0645,0.34805,0.39097,0.43727,0.36937,0.42696,True
+70,separate groups,n3_share,healthy vs mild to moderate apnea,12.2,8.6,-3.6,<0.05,1.837,p limit,0.50004,0.075959,0,0.50009,0.50006,0.50004,0.50006,0.50004,True
+70,separate groups,n3_share,healthy vs severe apnea,12.2,0,-12.2,<0.05,1.308,SDs and group sizes,0.032824,0.0053317,9.6363,0.0011705,0.0079436,0.063819,0.015898,0.041061,False
+70,separate groups,n3_share,mild to moderate vs severe apnea,8.6,0,-8.6,<0.05,1.936,SDs and group sizes,0.1617,0.012304,4.8054,0.033119,0.086831,0.20229,0.10046,0.17535,False
+72,one sample split,n1_share,mild vs severe apnea,9.9,13.2,3.3,0.031,1.53,exact p,0.47219,0.083902,0.3012,0.44454,0.46071,0.47919,0.43478,0.47325,True
+72,one sample split,n2_share,mild vs severe apnea,49.9,56.3,6.4,0.001,1.945,exact p,0.31783,0.042505,2.5878,0.17621,0.25279,0.35147,0.21524,0.32809,True
+72,one sample split,n2_share,moderate vs severe apnea,49.4,56.3,6.9,<0.001,1.539,SDs and group sizes,0.2403,0.046492,3.8836,0.087608,0.16261,0.28542,0.12731,0.25373,True
+72,one sample split,n2_share,no apnea vs severe apnea,46.8,56.3,9.5,<0.001,2.136,SDs and group sizes,0.17019,0.014533,5.3134,0.037458,0.094133,0.22232,0.069348,0.18515,True
+72,one sample split,n3_share,mild vs severe apnea,26.6,19.4,-7.2,<0.001,1.645,SDs and group sizes,0.20492,0.024831,3.9758,0.058959,0.1263,0.24273,0.13876,0.21801,True
+72,one sample split,n3_share,moderate vs severe apnea,25.6,19.4,-6.2,0.001,1.884,exact p,0.29946,0.029982,2.5074,0.15197,0.23026,0.32748,0.23853,0.30954,True
+72,one sample split,n3_share,no apnea vs severe apnea,25.4,19.4,-6,0.030,2.765,exact p,0.45116,0.017419,0.5806,0.40318,0.43114,0.45837,0.4329,0.45382,True
+61,separate groups,tst,mild cognitive impairment vs control,354,432,78,<0.01,12.26,SDs and group sizes,0.0051789,8.9381e-05,53.97,5.8674e-05,0.00067836,0.021142,0.019061,0.0010983,True
+61,separate groups,n3,mild cognitive impairment vs control,22.6,45.3,22.7,<0.01,2.561,SDs and group sizes,0.2022,0.10171,17.68,0.057053,0.12366,0.23303,0.16541,0.21096,True
+61,separate groups,efficiency,mild cognitive impairment vs control,78.2,83.4,5.2,<0.01,0.9967,SDs and group sizes,0.18494,0.033644,3.2465,0.045834,0.10736,0.23574,0.22348,0.11205,True
+61,separate groups,n3_share,mild cognitive impairment vs control,10.3,17.2,6.9,<0.01,0.6225,SDs and group sizes,0.12408,0.055658,5.6799,0.017794,0.05735,0.16564,0.071151,0.13758,True
+61,separate groups,rem_share,mild cognitive impairment vs control,18.3,21.7,3.4,0.02,1.462,exact p,0.40745,0.009923,0.53448,0.3206,0.37048,0.34685,0.42804,0.40974,True
+75,one sample split,tst,Baveno A vs D,289,241.6,-47.4,<0.01,9.164,SDs and group sizes,0.056072,0.0017847,29.439,0.0032509,0.017212,0.099715,0.093801,0.021041,True
+75,one sample split,tst,Baveno B vs D,284.1,241.6,-42.5,<0.01,7.445,SDs and group sizes,0.064718,0.0038468,27.908,0.0043422,0.021284,0.11003,0.10385,0.0256,True
+75,one sample split,efficiency,Baveno A vs D,68.7,58.1,-10.6,<0.01,2.04,SDs and group sizes,0.043575,0.0010803,6.6016,0.0019874,0.011914,0.087123,0.077145,0.013977,True
+75,one sample split,efficiency,Baveno B vs D,67.5,58.1,-9.4,<0.01,1.656,SDs and group sizes,0.053598,0.0025512,6.1542,0.0029722,0.016107,0.10001,0.089314,0.018535,True
+75,one sample split,waso,Baveno A vs D,97.3,137.3,40,<0.01,8.013,SDs and group sizes,0.052349,0.0012668,24.295,0.0028371,0.01556,0.084911,0.094334,0.022612,True
+75,one sample split,waso,Baveno B vs D,103.8,137.3,33.5,<0.01,6.514,SDs and group sizes,0.079016,0.0037192,20.733,0.0065776,0.028709,0.11479,0.12543,0.038861,True
+65,same or randomised people,tst,normal vs adaptive temperature,356.2,383.2,27,0.025,12.05,exact p,0.4221,0.0071536,3.382,0.34763,0.39066,0.43591,0.43387,0.39418,True
+65,same or randomised people,efficiency,normal vs adaptive temperature,82.8,87.3,4.5,0.004,1.563,exact p,0.343,0.027716,1.4365,0.21258,0.28465,0.37225,0.36501,0.28797,True
+65,same or randomised people,efficiency,constant vs adaptive temperature,83.1,87.3,4.2,0.010,1.631,exact p,0.38857,0.029994,1.0032,0.28699,0.34481,0.40972,0.40447,0.34728,True
+65,same or randomised people,waso,constant vs adaptive temperature,64.6,49,-15.6,0.041,7.634,exact p,0.48164,0.024696,0.63736,0.46333,0.47405,0.48404,0.48485,0.47597,True
+40,same or randomised people,tst,"1.5 mg vs placebo, day 1/2",444.7,424.3,-20.4,<0.05,9.007,SDs and group sizes,0.43658,0.024443,2.7463,0.37502,0.41076,0.44785,0.44619,0.41365,True
+40,same or randomised people,tst,"2.5 mg vs placebo, day 1/2",437.9,424.3,-13.6,<0.05,6.939,p limit,0.50001,0.06911,0,0.50002,0.50001,0.50001,0.50001,0.50001,True
+40,same or randomised people,tst,"5 mg vs placebo, day 1/2",444,424.3,-19.7,<0.05,10.05,p limit,0.49995,0.021429,0.002,0.49991,0.49993,0.49996,0.49996,0.49994,True
+40,same or randomised people,efficiency,"1.5 mg vs placebo, day 1/2",87.2,84.6,-2.6,<0.05,1.327,p limit,0.5001,0.0824,0,0.50021,0.50015,0.50008,0.50009,0.50014,True
+40,same or randomised people,efficiency,"5 mg vs placebo, day 1/2",87.5,84.6,-2.9,<0.05,1.48,p limit,0.50009,0.062988,0,0.50018,0.50013,0.50007,0.50008,0.50013,True
+40,same or randomised people,tst,"2.5 mg vs placebo, day 13/14",441.6,424.4,-17.2,<0.05,8.776,p limit,0.50002,0.034883,0,0.50004,0.50003,0.50002,0.50002,0.50003,True
+40,same or randomised people,tst,"5 mg vs placebo, day 13/14",441.3,424.4,-16.9,<0.05,8.623,p limit,0.50003,0.036966,0,0.50005,0.50004,0.50002,0.50002,0.50003,True
+44,separate groups,n3_share,head and neck cancer vs control,0,4.4,4.4,0.009,1.684,exact p,0.40823,0.06421,1.0994,0.32202,0.37155,0.42166,0.37496,0.41317,False
+51,separate groups,tst,healthy vs depression,407.48,381.02,-26.46,0.006,9.63,exact p,0.33041,0.011971,7.5852,0.19394,0.26857,0.35948,0.35522,0.27543,True
+64,same or randomised people,n1_share,baseline vs 3 months,11.95,10.95,-1,0.036,0.4769,exact p,0.49397,0.32794,0.065276,0.48794,0.49147,0.49549,0.48579,0.4942,True
+73,one sample split,efficiency,with vs without modulator therapy,83,89.3,6.3,0.005,2.244,exact p,0.29689,0.0062557,1.9018,0.14874,0.22717,0.33374,0.32467,0.23119,True
+73,one sample split,n2_share,with vs without modulator therapy,48.9,42.9,-6,0.02,2.579,exact p,0.43092,0.032852,0.94516,0.36425,0.40288,0.44424,0.38342,0.43505,True
+89,one sample split,tst,men under vs over 55,341.5,312,-29.5,0.002,9.546,exact p,0.26741,0.0090392,10.79,0.1145,0.19262,0.30562,0.30007,0.20081,True
+89,one sample split,efficiency,men under vs over 55,80.5,73.8,-6.7,<0.001,2.036,p limit,0.22555,0.0062783,2.7094,0.074801,0.14707,0.27226,0.26089,0.15173,True
+89,one sample split,tst,women under vs over 55,360.5,340,-20.5,0.02,8.812,exact p,0.42559,0.025127,3.2285,0.35417,0.39548,0.43879,0.43684,0.39885,True
+89,one sample split,efficiency,women under vs over 55,81.8,78.3,-3.5,0.01,1.359,exact p,0.40667,0.053367,0.83636,0.31918,0.36942,0.42447,0.42005,0.37151,True
+81,one sample split,n1,normal uric acid: men vs women,122.5,69.5,-53,<0.001,6.122,SDs and group sizes,0.015314,0.0014204,41.001,0.000313,0.002777,0.050366,0.0015046,0.019958,True
+81,one sample split,n2,normal uric acid: men vs women,170.5,199.6,29.1,0.002,9.417,exact p,0.31857,0.028532,10.643,0.17723,0.25371,0.3168,0.321,0.32419,True
+81,one sample split,n3,normal uric acid: men vs women,15.5,31.5,16,<0.001,3.739,SDs and group sizes,0.33898,0.13906,8.6716,0.20654,0.27949,0.35742,0.31002,0.34448,False
+81,one sample split,n1,high uric acid: men vs women,117.05,77.75,-39.3,<0.001,6.78,SDs and group sizes,0.069323,0.0047266,26.011,0.0050016,0.023583,0.12921,0.0095405,0.079335,True
+81,one sample split,n3,high uric acid: men vs women,15,42,27,<0.001,3.854,SDs and group sizes,0.18055,0.060743,19.446,0.043223,0.10335,0.2127,0.14478,0.18956,False
+81,one sample split,n2,normal vs high uric acid,179.75,170.75,-9,0.045,4.49,exact p,0.49645,0.21767,0.1996,0.4929,0.49498,0.49639,0.49648,0.49656,True
+81,one sample split,n2,women: normal vs high uric acid,199.6,175.05,-24.55,0.029,11.24,exact p,0.45527,0.030691,2.5196,0.4112,0.4369,0.45455,0.45569,0.45674,True
+119,one sample split,n3_share,with vs without suicidal ideation,23.89,27,3.11,0.037,1.491,exact p,0.48418,0.11108,0.18764,0.46838,0.47763,0.48652,0.47819,0.48504,True
+84,separate groups,rem_share,apnea vs control,8.86,11.5,2.64,0.042,1.298,exact p,0.48322,0.022069,0.09592,0.46647,0.47627,0.4716,0.487,0.48364,True
+108,same or randomised people,n2_share,before vs after surgery,42.89,36.21,-6.68,0.039,3.236,exact p,0.47521,0.017864,0.33744,0.45053,0.46497,0.48002,0.45767,0.47671,True
+108,same or randomised people,n3_share,before vs after surgery,20.34,28.94,8.6,0.017,3.603,exact p,0.37287,0.0039055,1.5381,0.2602,0.32377,0.39128,0.32865,0.37961,True
+86,separate groups,tst,apnea with depression vs healthy,365.2,416.4,51.2,0.026,23,exact p,0.3614,0.0001367,6.12,0.24138,0.3086,0.38551,0.38196,0.31447,True
+86,separate groups,tst,apnea with depression vs apnea,365.2,432.9,67.7,<0.0001,16.71,SDs and group sizes,0.033081,0.00010028,34.948,0.0011873,0.0080318,0.069832,0.06493,0.010435,True
+86,separate groups,rem,apnea with depression vs healthy,53.39,82.59,29.2,<0.0001,5.436,SDs and group sizes,0.053352,0.0019489,18.545,0.0029453,0.015999,0.035655,0.1088,0.044299,True
+86,separate groups,rem,apnea with depression vs apnea,53.39,78.05,24.66,<0.0001,5.42,SDs and group sizes,0.104,0.0038769,14.037,0.011941,0.043644,0.072315,0.16733,0.090282,True
+86,separate groups,waso,apnea with depression vs healthy,65.66,35.35,-30.31,0.001,9.211,exact p,0.19323,0.0029122,12.256,0.051021,0.11507,0.2277,0.23872,0.133,True
+86,separate groups,waso,apnea with depression vs apnea,65.66,55.11,-10.55,0.046,5.287,exact p,0.4946,0.07742,0.18748,0.4892,0.49236,0.4953,0.49554,0.49293,True
+109,one sample split,n3_share,without vs with delirium,12.83,7.26,-5.57,statistic 14.659,0.38,test statistic,0.16076,0.10151,4.8252,0.032661,0.086038,0.2014,0.099682,0.17442,True
+109,one sample split,rem_share,without vs with delirium,17.24,10.37,-6.87,statistic 14.942,0.4598,test statistic,0.012351,0.0033336,5.9688,0.00022089,0.0020844,0.0027626,0.043079,0.015003,True
+113,one sample split,tst,without vs with sleepiness,311,340,29,<0.001,6.437,SDs and group sizes,0.17638,0.017239,16.383,0.040839,0.099599,0.22408,0.21729,0.10778,True
+113,one sample split,n2_share,without vs with sleepiness,70.1,72.2,2.1,0.046,1.052,exact p,0.4972,0.22533,0.03808,0.4944,0.49604,0.49774,0.49521,0.49737,True
+113,one sample split,efficiency,without vs with sleepiness,83.7,88.6,4.9,0.004,1.702,exact p,0.33003,0.02013,1.5641,0.1934,0.2681,0.36149,0.35372,0.27164,True
+124,one sample split,n1_share,snoring vs moderate to severe apnea,5,8,3,<0.05,1.25,SDs and group sizes,0.44933,0.11328,0.55,0.39961,0.42857,0.46205,0.38253,0.45126,True
+124,one sample split,efficiency,snoring vs moderate to severe apnea,90,80,-10,<0.05,3.944,SDs and group sizes,0.26292,0.00029962,2.2698,0.10974,0.18753,0.30481,0.29455,0.19194,True
+143,same or randomised people,rem,"music vs control, after",75.86,68.92,-6.94,statistic 4.892,1.419,test statistic,0.34857,0.18602,4.1588,0.22112,0.29185,0.31527,0.38231,0.33766,True
+143,same or randomised people,efficiency,"music vs control, after",77.63,67.25,-10.38,statistic 10.682,0.9717,test statistic,0.017957,0.0030048,8.4755,0.00040765,0.0034431,0.048901,0.041929,0.0044126,True
+143,same or randomised people,tst,"music vs control, after",339.62,306.54,-33.08,statistic 7.315,4.522,test statistic,0.09072,0.016695,24.217,0.0088445,0.035404,0.13914,0.13246,0.041024,True
+143,same or randomised people,n1_share,"music vs control, after",6.98,9.36,2.38,statistic 12.536,0.1899,test statistic,0.32196,0.26427,2.0078,0.18193,0.25793,0.36478,0.1507,0.32836,True
+143,same or randomised people,n2_share,"music vs control, after",53.45,56.62,3.17,statistic 3.158,1.004,test statistic,0.41246,0.17789,1.2022,0.32976,0.37736,0.42926,0.35345,0.41767,True
+143,same or randomised people,n3_share,"music vs control, after",18.05,15.58,-2.47,statistic 5.274,0.4683,test statistic,0.37176,0.24008,1.5521,0.25835,0.32229,0.39032,0.32722,0.37855,True
+143,same or randomised people,rem_share,"music vs control, after",20.72,17.65,-3.07,statistic 4.926,0.6232,test statistic,0.21298,0.042443,1.8485,0.064869,0.13428,0.10422,0.26912,0.21915,True
+122,one sample split,n3_share,without vs with sleepiness,8,7,-1,0.02,0.4299,exact p,0.48672,0.34903,0.1574,0.47347,0.48123,0.48869,0.4817,0.48745,True
+122,one sample split,waso,without vs with sleepiness,103,110,7,0.004,2.432,exact p,0.43597,0.20246,2.2333,0.37386,0.40991,0.4443,0.44712,0.41648,True
+72,one sample split,rem_share,mild vs severe apnea,13.6,11.1,-2.5,0.030,1.152,exact p,0.45772,0.030207,0.24208,0.416,0.44034,0.42874,0.46722,0.45878,True
+72,one sample split,rem_share,no apnea vs severe apnea,14.6,11.1,-3.5,0.020,1.505,exact p,0.40478,0.0086655,0.5502,0.31577,0.36684,0.34266,0.42596,0.40715,True
+124,one sample split,efficiency,snoring vs mild apnea,90,86,-4,<0.05,2.041,p limit,0.50004,0.022521,0,0.50008,0.50006,0.50003,0.50003,0.50006,True
+3,same or randomised people,efficiency,training: before vs after,72,93,21,statistic 5.146,4.081,test statistic,0.0021747,7.2601e-06,13.001,1.7343e-05,0.00023251,0.013159,0.010694,0.00037457,True
+3,same or randomised people,n3_share,control: before vs after,1.4,0.6,-0.8,statistic 2.09,0.3828,test statistic,0.49581,0.3719,0.049712,0.49161,0.49407,0.49643,0.49422,0.49604,False
+105,separate groups,efficiency,Portugal vs Spain,82.9,88.8,5.9,<0.01,2.291,p limit,0.34576,0.0072296,1.4096,0.21679,0.2882,0.37453,0.36741,0.29148,True
+79,same or randomised people,efficiency,adherent: diagnostic vs treatment night,80.9,83.3,2.4,0.020,1.032,exact p,0.45753,0.1153,0.37728,0.41563,0.44007,0.46571,0.46367,0.44105,True
+79,same or randomised people,waso,adherent: diagnostic vs treatment night,77.7,63.9,-13.8,0.016,5.729,exact p,0.42641,0.048006,2.5712,0.35571,0.39661,0.43596,0.4392,0.40412,True
+141,same or randomised people,waso,"drug vs placebo, change from baseline",,,-10.07,half interval 8.47,4.278,95% interval,0.45158,0.10187,1.6851,0.40399,0.43172,0.45789,0.46003,0.43674,True
+141,same or randomised people,tst,"drug vs placebo, change from baseline",,,17.8,half interval 11.16,5.636,95% interval,0.34785,0.059281,6.7534,0.22001,0.29092,0.37416,0.3703,0.29725,True
+141,same or randomised people,efficiency,"drug vs placebo, change from baseline",,,4.2,half interval 2.305,1.164,95% interval,0.29529,0.046079,1.9186,0.14675,0.22524,0.33239,0.32326,0.22929,True
+141,same or randomised people,n2_share,"drug vs placebo, change from baseline",,,5.1,half interval 2.02,1.02,95% interval,0.28566,0.10576,3.1008,0.13508,0.21378,0.32441,0.17572,0.29738,True
+141,same or randomised people,n3_share,"drug vs placebo, change from baseline",,,-3.9,half interval 1.875,0.947,95% interval,0.33364,0.12116,2.0439,0.19864,0.27267,0.35733,0.27932,0.34224,True
+known,same or randomised people,n1_share,young vs 40 years later,5.5,10.5,5,<0.001,1.155,SDs and group sizes,0.26545,0.058841,2.7362,0.1124,0.19039,0.31969,0.088607,0.27345,False
+known,same or randomised people,n3_share,young vs 40 years later,19.4,2.8,-16.6,<0.001,1.906,SDs and group sizes,0.010411,0.00083419,12.864,0.00016852,0.0016641,0.029475,0.0054722,0.014561,False
+known,same or randomised people,rem_share,young vs 40 years later,21.3,16.4,-4.9,0.006,1.783,exact p,0.27096,0.0021526,1.4053,0.11834,0.19668,0.16122,0.31849,0.27623,False

@@ -1,0 +1,12 @@
+view,findings,under_5,5_to_25,over_25,mean_chance,median_chance,mean_per_paper,mean_reversed,papers,papers_all_under_5,papers_none_over_25,papers_some_over_25,papers_all_over_25,papers_all_over_25_with_one_finding,undone_by_middle_gap,papers_undone_by_middle_gap
+main,110,10,27,73,0.30633,0.33252,0.33309,0.049145,33,0,3,13,17,7,73,30
+chance_half_spread,110,28,34,48,0.22751,0.19701,0.2577,0.049145,33,3,6,18,9,5,73,30
+chance_two_scorers_each,110,21,28,61,0.26662,0.27125,0.2958,0.049145,33,2,3,17,13,7,73,30
+"chance_without, Dreem healthy",110,7,28,75,0.32271,0.35562,0.34997,0.049145,33,0,4,9,20,7,73,30
+"chance_without, Dreem apnea",110,8,33,69,0.29981,0.33389,0.32569,0.049145,33,0,3,13,17,7,73,30
+"chance_without, Wearanize+",110,19,22,69,0.29159,0.31758,0.31713,0.049145,33,2,3,16,14,7,73,30
+without p limits,96,9,26,61,0.29175,0.326,0.32635,0.051288,31,0,3,12,16,6,61,28
+with tiny amounts,120,11,31,78,0.30466,0.33252,0.33353,0.05797,35,0,3,14,18,7,78,32
+one sample split,51,4,15,32,0.29729,0.31783,0.32238,0.046904,15,0,2,7,6,2,32,13
+same or randomised people,37,4,2,31,0.34564,0.37176,0.36941,0.066457,9,0,0,2,7,1,31,9
+separate groups,22,2,10,10,0.26117,0.20313,0.31464,0.025222,9,0,1,4,4,4,10,8

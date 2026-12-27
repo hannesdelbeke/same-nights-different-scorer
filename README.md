@@ -6,15 +6,15 @@ Most numbers in a sleep study are counted from labels that a trained person gave
 
 ## Repair your own study
 
-If two people scored different groups, let the first person also score some random nights of the second group. Table I of the paper says how many: about a third for total sleep, half to two thirds for deep sleep. Then run:
+If two people scored different groups, let the first person also score some random nights of the second group. Table I of the paper says how many: at least 20, and in larger studies about a fifth for total sleep and 40% to 60% for deep sleep. Then run:
 
 ```
 python scripts/repair.py table.csv
 ```
 
-The table has one row per night (one night per person) and the columns `group` (1 or 2), `scorer_a` and `scorer_b`, holding one sleep measure. The script subtracts the gap between the two scorers and adds its uncertainty to the test. Details are at the top of the file.
+The table has one row per night (one night per person) and the columns `group` (1 or 2), `scorer_a` and `scorer_b`, holding one sleep measure. The script learns from the shared nights how the first person's numbers follow the second's, estimates what the first person would have found in the whole second group, and adds the uncertainty to the test (the regression estimator for double sampling). Details are at the top of the file.
 
-For N1, the lightest sleep, don't use it. In our tests, comparing only the first person's nights found more real differences. Choose the method before looking at the results.
+It works the same way for every sleep measure. Decide to use it before looking at the results.
 
 ## Rebuild every number
 
@@ -24,7 +24,7 @@ You need Python 3.12. The download is under 15 MB, with no brain recordings, and
 python -m venv env && . env/bin/activate      # Windows: env\Scripts\activate
 pip install -r requirements.txt
 python scripts/get_scores.py                  # public score files, into ~/data or $SCORER_DATA
-python scripts/human_scorers.py               # all parts into results/, or name some: A B C D E F G H I J L agreement ipa
+python scripts/human_scorers.py               # all parts into results/, or name some: A B C D E F G H I J L M agreement ipa N O
 python scripts/figures.py                     # into figures/, uses the Liberation Sans font if installed
 python survey/count.py
 ```
@@ -40,9 +40,11 @@ On 2026-12-27 this ran on Linux from an empty download folder and gave the same 
 | `E.csv` | sleep trackers |
 | `F.csv`, `H.csv` | Table A5, the three scoring programs |
 | `G.csv`, `G_scorers.csv` | the eleven scorers of the ageing nights |
-| `J.csv`, `J_unequal.csv`, `L_alternatives.csv` | Fig. 3 (white), Table A3, the repair |
-| `L_scaling.csv` | Table I, how many nights to rescore |
-| `L.csv` | the repair when the groups really differ |
+| `M.csv` | Fig. 3 (white), Table A3, the repair, also when the groups really differ |
+| `M_nights.csv` | Table I, how many nights to rescore |
+| `N_curve.csv`, `N.csv`, `N_groups.csv` | Fig. 5, Table III, how easily published findings could change |
+| `O.csv` | test of the gap curve against real changes of scorer |
+| `J.csv`, `J_unequal.csv`, `L.csv`, `L_alternatives.csv`, `L_scaling.csv` | the earlier repair by subtraction, replaced by `M.csv` |
 | `L_shingles.csv` | nights needed in the shingles study, no longer in the paper |
 | `K.csv` | Table II, counted from `survey/sample.csv` |
 | `I.csv`, `I_shingles.csv` | an earlier version of the repair, replaced by `J.csv` |
@@ -83,3 +85,5 @@ The programs are YASA 0.8.1 (BSD-3), U-Sleep through NIDRA 0.2.4 (MIT) and GSSC 
 ## How this was made
 
 Analysis code was written with an AI coding assistant (Claude Code, Anthropic) under the author's direction, and the AI read the papers of the survey. A separate AI reviewer recalculated the main numbers from the raw score files with its own code. No person has independently checked the analysis yet, so if you find a mistake, please open an issue.
+
+`findings.csv` lists the significant sleep differences in the papers where a reader can't tell who scored which group. The chances in `results/N.csv` apply only if a study's groups had different scorers. No paper in the survey says so, so they don't show that a finding is wrong. AI took the values from the papers and a second AI reader checked them, but no person has.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Would a sleep study reach the same conclusion if another trained person had scored it?
 
-python human_scorers.py [A B C D E F G H I J L agreement ipa] default: all, writes results/*.csv and prints a summary
+python human_scorers.py [A B C D E F G H I J L M agreement ipa N] default: all, writes results/*.csv and prints a summary
 Rules: "analysis_plan.md". Needs only score files, no EEG (get_scores.py fetches them).
 """
 import itertools
@@ -516,6 +516,95 @@ def part_l(S):
     return pd.DataFrame(cov)
 
 
+def regression(c, a, b, q, g1, s, rest, plant=0.0, true=None):
+    """Double-sampling regression repair (Tamhane 1978). A did group 1 and the shared nights s of group 2, B did s and rest. p values, or with true: share of 95% intervals that hold it."""
+    x, y = c[:, a, q], c[:, b, q]; k, n1 = s.shape[1], g1.shape[1]; g2 = np.concatenate([s, rest], 1); n2 = g2.shape[1]; xs, ys = x[s], y[s]
+    dx, dy = xs - xs.mean(1, keepdims=True), ys - ys.mean(1, keepdims=True); ss = (dy ** 2).sum(1); beta = (dx * dy).sum(1) / ss; far = y[g2].mean(1) - ys.mean(1)
+    est = x[g1].mean(1) - xs.mean(1) - beta * far + plant; res = ((dx - beta[:, None] * dy) ** 2).sum(1) / (k - 2)
+    v1, v2 = x[g1].var(1, ddof=1) / n1, res * (1 / k - 1 / n2 + far ** 2 / ss) + xs.var(1, ddof=1) / n2; se = np.sqrt(v1 + v2); df = (v1 + v2) ** 2 / (v1 ** 2 / (n1 - 1) + v2 ** 2 / (k - 2))
+    return 2 * stats.t.sf(abs(est / se), df) if true is None else (abs(est - true) < stats.t.isf(0.025, df) * se).mean()
+
+
+def part_m(S):
+    """The regression repair against subtracting the gap and against leaving out B, on the same splits, and its interval when the groups differ."""
+    rows, need = [], []; rng = np.random.default_rng(SEED); N = 30
+    for name, c in S.items():                                  # nights the repair needs to keep 70% of the findings that one scorer would make 80% of the time
+        for q, m in enumerate(MAIN):
+            r2 = np.median([np.corrcoef(c[:, a, q], c[:, b, q])[0, 1] ** 2 for a, b in itertools.combinations(range(c.shape[1]), 2)])
+            found = lambda n, k: stats.norm.sf(1.96 - 2.8 / np.sqrt((1 + r2 + (1 - r2) * n * (1 / k + (1 / k - 1 / n) / (k - 3))) / 2))
+            need.append({"dataset": name, "measure": m, "r2": r2, **{f"needed_of_{n}": next(k for k in range(4, n + 1) if found(n, k) >= 0.7) for n in (50, 100, 200)}})
+    pd.DataFrame(need).to_csv(OUT / "M_nights.csv", index=False, float_format="%.5g"); print("\n== M_nights\n", pd.DataFrame(need).round(3).to_string(index=False))
+    for name, c in {**S, "Dreem healthy without two odd nights": np.delete(S["Dreem healthy"], ODD, 0)}.items():
+        n, s, _ = c.shape; n1 = n // 2; n2 = n - n1; pairs = list(itertools.permutations(range(s), 2)); wake = c[:, :, 1].mean(1); calm, rest = np.flatnonzero(wake <= np.median(wake)), np.flatnonzero(wake > np.median(wake))
+        for q, m in enumerate(MAIN):
+            plant = 2.8 * np.sqrt(c[:, :, q].var(0, ddof=1).mean() * (1 / n1 + 1 / n2))
+            for k in (10, 20, 40):
+                if k > n2 - 2:
+                    continue
+                r, cov = [], []
+                for a, b in pairs:
+                    z = rng.permuted(np.tile(np.arange(n), (SPLITS, 1)), axis=1); g1, g2 = z[:, :n1], z[:, n1:]; hit = lambda p: (p < 0.05).mean()
+                    r.append((hit(repair_j(c, a, b, q, z, n1, k, plant)), hit(welch(c[g1, a, q] + plant, c[g2[:, :k], a, q])), hit(regression(c, a, b, q, g1, g2[:, :k], g2[:, k:], plant)), hit(regression(c, a, b, q, g1, g2[:, :k], g2[:, k:]))))
+                    if k < N - 1:
+                        for p1, p2 in ((calm, rest), (rest, calm)):
+                            i, j = p1[rng.integers(0, len(p1), (SPLITS, N))], p2[rng.integers(0, len(p2), (SPLITS, N))]
+                            cov.append(regression(c, a, b, q, i, j[:, :k], j[:, k:], true=c[p1, a, q].mean() - c[p2, a, q].mean()))
+                r = np.array(r); rows.append({"dataset": name, "measure": m, "shared": k, "found_subtract": r[:, 0].mean(), "found_without_B": r[:, 1].mean(), "found_regression": r[:, 2].mean(), "false_regression": r[:, 3].mean(), "false_regression_worst": r[:, 3].max(),
+                                              "held": np.mean(cov) if cov else np.nan, "held_worst": min(cov) if cov else np.nan})
+    return pd.DataFrame(rows)
+
+
+def gap_sd(S, skip=None):
+    """SD of the gap between the averages of two random scorers, per measure, with night-to-night noise taken out."""
+    top, dfs = np.zeros(len(M)), 0
+    for name, c in S.items():
+        if name != skip:
+            n, s, _ = c.shape; mean = c.mean(0).var(0, ddof=1); res = c - c.mean(1, keepdims=True) - c.mean(0, keepdims=True) + c.mean((0, 1)); noise = (res ** 2).sum((0, 1)) / ((n - 1) * (s - 1)) / n
+            top += (s - 1) * 2 * np.maximum(mean - noise, 0); dfs += s - 1
+    return np.sqrt(top / dfs), dfs
+
+
+def part_o(S):
+    """Does the gap curve predict what happens when the second group's scorer really changes? The curve is built without the dataset it is tested on."""
+    rows = []; rng = np.random.default_rng(SEED)
+    for name, c in S.items():
+        n, k, _ = c.shape; n1 = n // 2; sd, dfs = gap_sd(S, name)
+        for q, m in enumerate(MAIN):
+            real, said = [], []
+            for a, b in itertools.permutations(range(k), 2):
+                z = rng.permuted(np.tile(np.arange(n), (SPLITS, 1)), axis=1); g1, g2 = z[:, :n1], z[:, n1:]; x, y, w = c[g1, a, q], c[g2, a, q], c[g2, b, q]
+                plant = 2.8 * np.sqrt(c[:, a, q].var(ddof=1) * (1 / n1 + 1 / (n - n1))) * rng.choice([-1, 1], SPLITS)[:, None]; y, w = y + plant, w + plant
+                se = np.sqrt(x.var(1, ddof=1) / n1 + y.var(1, ddof=1) / (n - n1)); d, e = y.mean(1) - x.mean(1), w.mean(1) - x.mean(1); hit = welch(x, y) < 0.05
+                real.append(1 - ((welch(x, w) < 0.05) & (np.sign(d) == np.sign(e)))[hit].mean()); said.append(stats.t(dfs).cdf((1.96 * se - abs(d)) / sd[q])[hit].mean())
+            rows.append({"dataset": name, "measure": m, "really_lost": np.mean(real), "predicted": np.mean(said)})
+    return pd.DataFrame(rows)
+
+
+def part_n(S):
+    """The gap curve per measure, and what it means for the significant findings in survey/findings.csv."""
+    sd, dfs = gap_sd(S); f = HERE.parent / "results/ipa.csv"; ipa = pd.read_csv(f).set_index("measure").typical if f.exists() else {}
+    t = stats.t(dfs); cur = pd.DataFrame([{"measure": m, "gap_sd": sd[q], "typical_gap": sd[q] * t.expect(abs), "half_of_pairs_within": sd[q] * t.ppf(0.75), "nine_in_ten_within": sd[q] * t.ppf(0.95), "df": dfs,
+        **{f"sd_without, {d}": gap_sd(S, d)[0][q] for d in S}, "typical_gap_psg_ipa": ipa.get(m, np.nan),
+        "measured_pairs_within_half": np.mean([abs(c[:, a, q].mean() - c[:, b, q].mean()) < sd[q] * t.ppf(0.75) for c in S.values() for a, b in itertools.combinations(range(c.shape[1]), 2)])} for q, m in enumerate(M)])
+    cur.to_csv(OUT / "N_curve.csv", index=False, float_format="%.5g"); print("\n== N_curve\n", cur.round(2).to_string(index=False))
+    f = HERE.parent / "survey/findings.csv"
+    if not f.exists():
+        return cur
+    d = pd.read_csv(f); q = d.measure.map(M.index).to_numpy(); e, se = d["difference"].abs().to_numpy(float), d.se.to_numpy(float)
+    over = lambda s, v, k=1.0: stats.t(v).cdf((1.96 * se - e) / s[q] / k); C = "chance_if_different_scorers"
+    d[C] = over(sd, dfs); d["chance_reversed"] = stats.t(dfs).cdf((-1.96 * se - e) / sd[q]); d["gap_that_undoes_it"] = np.maximum(e - 1.96 * se, 0); d["chance_half_spread"] = over(sd, dfs, 0.5); d["chance_two_scorers_each"] = over(sd, dfs, np.sqrt(0.5))
+    for x in S:
+        s, v = gap_sd(S, x); d[f"chance_without, {x}"] = over(s, v)
+    d["counted"] = ~(d[["average_1", "average_2"]].abs().min(axis=1) < (sd * t.expect(abs))[q]) & (d.order != "known"); ours, rows = d[d.counted], []
+    views = [("main", C, ours), *((n, n, ours) for n in d if n.startswith("chance_") and n not in (C, "chance_reversed")), ("without p limits", C, ours[ours.se_from != "p limit"]), ("with tiny amounts", C, d[d.order != "known"]), *((n, C, g) for n, g in ours.groupby("design"))]
+    for name, col, g in views:
+        v = g[col]; p = g.assign(v=v).groupby("pmcid").v.agg(["min", "max", "mean", "size"]); none, all_ = p["max"] <= 0.25, p["min"] > 0.25; undone = g.gap_that_undoes_it < (sd * t.ppf(0.75))[g.measure.map(M.index)]
+        rows.append({"view": name, "findings": len(v), "under_5": (v < 0.05).sum(), "5_to_25": ((v >= 0.05) & (v <= 0.25)).sum(), "over_25": (v > 0.25).sum(), "mean_chance": v.mean(), "median_chance": v.median(), "mean_per_paper": p["mean"].mean(), "mean_reversed": g.chance_reversed.mean(), "papers": len(p),
+                     "papers_all_under_5": (p["max"] < 0.05).sum(), "papers_none_over_25": none.sum(), "papers_some_over_25": (~none & ~all_).sum(), "papers_all_over_25": all_.sum(), "papers_all_over_25_with_one_finding": (all_ & (p["size"] == 1)).sum(), "undone_by_middle_gap": undone.sum(), "papers_undone_by_middle_gap": g[undone].pmcid.nunique()})
+    pd.DataFrame(rows).to_csv(OUT / "N_groups.csv", index=False, float_format="%.5g"); print("\n== N_groups\n", pd.DataFrame(rows).round(3).T.to_string(header=False))
+    return d.drop(columns=["pmcid", "doi"])
+
+
 def agreement(S):
     """Cohen's kappa per pair over all pieces, and the time shift at which two scorers match best."""
     def kappa(a, b):
@@ -565,12 +654,12 @@ def ipa():
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "L", "agreement", "ipa"]
+    want = sys.argv[1:] or ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "L", "M", "agreement", "ipa", "N", "O"]
     OUT.mkdir(exist_ok=True); S = {k: f() for k, f in SETS.items()}
     names = [f.stem[:8] for f in sorted((DATA / "dreem-scores/scorers/dodh/scorer_1").glob("*.json"))]
     assert len(names) == len(S["Dreem healthy"]); ODD[:] = [names.index("095d6e40"), names.index("aa160c78")]
     print({k: v.shape for k, v in S.items()})
     pd.set_option("display.width", 250, "display.max_columns", 40, "display.max_rows", 500)
     for w in want:
-        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "L": part_l, "agreement": agreement}[w](S)
+        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "L": part_l, "M": part_m, "N": part_n, "O": part_o, "agreement": agreement}[w](S)
         r.to_csv(OUT / f"{w}.csv", index=False, float_format="%.5g"); print(f"\n== {w}\n", r.round(3).to_string(index=False))

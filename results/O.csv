@@ -1,0 +1,25 @@
+dataset,measure,really_lost,predicted
+Dreem healthy,tst,0.097051,0.12537
+Dreem healthy,waso,0.15917,0.20842
+Dreem healthy,n1,0.23488,0.31423
+Dreem healthy,n2,0.20841,0.1771
+Dreem healthy,n3,0.23089,0.24244
+Dreem healthy,rem,0.22204,0.1143
+Dreem healthy,efficiency,0.12796,0.18427
+Dreem healthy,latency,0.10624,0.11038
+Dreem apnea,tst,0.11988,0.15936
+Dreem apnea,waso,0.13962,0.20231
+Dreem apnea,n1,0.41824,0.27234
+Dreem apnea,n2,0.25528,0.22254
+Dreem apnea,n3,0.34099,0.25363
+Dreem apnea,rem,0.1061,0.21903
+Dreem apnea,efficiency,0.14892,0.19358
+Dreem apnea,latency,0.1509,0.14457
+Wearanize+,tst,0.44145,0.14688
+Wearanize+,waso,0.49751,0.23205
+Wearanize+,n1,0.46697,0.41377
+Wearanize+,n2,0.35463,0.30366
+Wearanize+,n3,0.44514,0.3718
+Wearanize+,rem,0.46381,0.24998
+Wearanize+,efficiency,0.48735,0.23404
+Wearanize+,latency,0.42417,0.18221

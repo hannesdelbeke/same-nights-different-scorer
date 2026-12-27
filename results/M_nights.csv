@@ -1,0 +1,25 @@
+dataset,measure,r2,needed_of_50,needed_of_100,needed_of_200
+Dreem healthy,tst,0.94176,7,11,21
+Dreem healthy,waso,0.67238,20,39,77
+Dreem healthy,n1,0.18017,31,61,121
+Dreem healthy,n2,0.52238,25,48,95
+Dreem healthy,n3,0.40567,27,53,106
+Dreem healthy,rem,0.71024,19,36,71
+Dreem healthy,efficiency,0.88171,11,19,37
+Dreem healthy,latency,0.73483,18,34,67
+Dreem apnea,tst,0.8682,11,21,41
+Dreem apnea,waso,0.82383,14,26,50
+Dreem apnea,n1,0.38894,28,54,107
+Dreem apnea,n2,0.482,26,50,99
+Dreem apnea,n3,0.13552,32,62,124
+Dreem apnea,rem,0.79324,15,29,57
+Dreem apnea,efficiency,0.78939,15,29,57
+Dreem apnea,latency,0.51462,25,48,96
+Wearanize+,tst,0.87681,11,20,38
+Wearanize+,waso,0.56188,23,46,91
+Wearanize+,n1,0.05187,33,65,128
+Wearanize+,n2,0.66496,20,39,78
+Wearanize+,n3,0.65631,21,40,79
+Wearanize+,rem,0.61115,22,43,85
+Wearanize+,efficiency,0.69004,19,38,74
+Wearanize+,latency,0.53994,24,47,93

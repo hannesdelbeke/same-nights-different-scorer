@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the four figures. python figures.py"""
+"""Draw the five figures. python figures.py"""
 import json
 from pathlib import Path
 import matplotlib
@@ -56,14 +56,23 @@ a.set_yticks(range(3), [n for _, n in names]); a.set_ylim(2.5, -0.5); a.tick_par
 a.set_xlabel("← less in the apnea group      minutes per night      more in the apnea group →"); a.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handletextpad=0.2); save(f, "apnea_healthy_25_ways")
 
 # 4: false findings with a different scorer per half, before and after the repair (20 shared nights, 10 in the small healthy set)
-b = pd.read_csv(h.OUT / "B.csv"); b = b[~b.projected].set_index(["dataset", "measure"]); j = pd.read_csv(h.OUT / "J.csv").set_index(["dataset", "measure"])
+b = pd.read_csv(h.OUT / "B.csv"); b = b[~b.projected].set_index(["dataset", "measure"]); j = pd.read_csv(h.OUT / "M.csv").set_index(["dataset", "measure", "shared"]).false_regression
 f, ax = plt.subplots(1, 3, figsize=(6.7, 2.2), sharex=True, sharey=True)
 for a, (k, name) in zip(ax, (("tst", "Total sleep"), ("n1", "Lightest sleep (N1)"), ("n3", "Deep sleep (N3)"))):
     a.axvline(5, color=SOFT, lw=0.8, ls=(0, (3, 2)))
     for y, d in enumerate(S):
-        x0 = 100 * b.loc[(d, k), "two_scorers"]; r = j.loc[(d, k)]; x1 = 100 * (r.false_10 if np.isnan(r.false_20) else r.false_20)
+        x0 = 100 * b.loc[(d, k), "two_scorers"]; x1 = 100 * j.get((d, k, 20), j.get((d, k, 10)))
         a.plot([x1, x0], [y, y], color=GRID, lw=3, zorder=1, solid_capstyle="round"); a.scatter(x0, y, s=48, color=BLUE, edgecolor="white", lw=1, zorder=3, label="Different scorer per half" if not y else None)
         a.scatter(x1, y, s=34, facecolor="white", edgecolor=INK, lw=1.1, zorder=4, label="After the repair" if not y else None); a.text(x0 + 5, y, f"{x0:.0f}%", va="center", fontsize=7.5, color=INK)
     a.set_yticks(range(3), ["Dreem healthy", "Dreem apnea", "Wearanize+"]); a.set_ylim(2.5, -0.5); a.set_xlim(0, 100); a.set_xticks([0, 50, 100], ["0%", "50%", "100%"]); a.set_title(name, loc="left", fontsize=9); a.tick_params(length=0)
 ax[1].set_xlabel("Share of random splits with a false finding (dashed line: 5%, expected by chance)"); f.tight_layout(w_pad=1, rect=(0, 0, 1, 0.92))
 f.legend(*ax[0].get_legend_handles_labels(), frameon=False, loc="upper center", ncol=2, handletextpad=0.2); save(f, "false_findings_repaired")
+
+# 5: the gap curve for deep sleep with the measured pairs under it, and how easily the significant findings of the survey would be lost
+from scipy import stats
+sd, dof = h.gap_sd(S); q = 4; t = stats.t(dof); x = np.linspace(-60, 60, 400); f, (a, b) = plt.subplots(1, 2, figsize=(6.7, 2.3), gridspec_kw={"width_ratios": [1.15, 1]})
+half = sd[q] * t.ppf(0.75); a.fill_between(x, t.pdf(x / sd[q]), where=abs(x) <= half, color=BLUE, alpha=0.25, lw=0); a.plot(x, t.pdf(x / sd[q]), color=BLUE, lw=1.6)
+g = np.array([c[:, i, q].mean() - c[:, k, q].mean() for c in S.values() for i in range(c.shape[1]) for k in range(i)]); a.scatter(np.r_[g, -g], np.full(2 * len(g), -0.025), s=9, color=INK, alpha=0.45, lw=0)
+a.text(0, 0.13, f"half of all pairs:\nwithin {half:.0f} min", ha="center", fontsize=7.5); a.set_yticks([]); a.spines["left"].set_visible(False); a.set_xlabel("Gap between two scorers' averages, min of deep sleep"); a.set_title("How far apart two scorers are", loc="left", fontsize=9)
+d = pd.read_csv(h.OUT / "N.csv"); v = d[d.counted].chance_if_different_scorers.clip(upper=0.4999); b.hist(100 * v, bins=np.arange(0, 51, 5), color=BLUE, edgecolor="white", lw=1)
+b.set_xlabel("Chance of losing significance, %"); b.set_ylabel(f"Findings, of {len(v)}"); b.set_title("If the groups had different scorers", loc="left", fontsize=9); b.tick_params(length=0); b.grid(axis="y", color=GRID, lw=0.5); b.set_axisbelow(True); f.tight_layout(w_pad=2); save(f, "gap_curve")
