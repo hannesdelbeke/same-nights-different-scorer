@@ -1,0 +1,25 @@
+README.md
+  s_5df624578a65f5::t_2e721439cdfa76 17-18,46
+analysis_plan.md
+  s_5df624578a65f5::t_5ad2318f867e81 110-116
+results/agreement.csv
+  s_5df624578a65f5::t_3b90439eff062c 1-22
+scripts/human_scorers.py
+  s_5df624578a65f5::t_ce38eb0c7a3ab3 535-536,538
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b6e6d268e607f69fca744007f52367edf2ec8cc4",
+  "prompts": {},
+  "sessions": {
+    "s_5df624578a65f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_5df624578a65f5",
+        "model": "unknown"
+      },
+      "human_author": "Hannes Delbeke <3758308+hannesdelbeke@users.noreply.github.com>"
+    }
+  }
+}
