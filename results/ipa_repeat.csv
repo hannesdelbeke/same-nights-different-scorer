@@ -1,0 +1,9 @@
+measure,nights,correlation_between_passes,same_person_moved,two_people_apart
+tst,5,0.26366,6.5083,8.8333
+waso,5,0.5126,5.925,8.3818
+n1,5,0.5749,10.875,18.276
+n2,5,0.30243,12.883,19.491
+n3,5,0.8197,10.75,20.709
+rem,5,0.60718,5.6667,9.3727
+efficiency,5,0.24336,1.3112,1.7506
+latency,5,0.61507,8.975,13.98

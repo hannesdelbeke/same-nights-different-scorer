@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Would a sleep study reach the same conclusion if another trained person had scored it?
 
-python human_scorers.py [A B C D E F G H I J agreement ipa] default: all, writes results/*.csv and prints a summary
+python human_scorers.py [A B C D E F G H I J L agreement ipa] default: all, writes results/*.csv and prints a summary
 Rules: "analysis_plan.md". Needs only score files, no EEG (get_scores.py fetches them).
 """
 import itertools
@@ -289,7 +289,7 @@ def part_d(S):
             q, v = M.index(k), m[k].to_numpy(float); e, p = test(v)
             r = {"study": name, "design": design, "nights": len(v), "claim": nm, "measure": k, "kind": "difference" if sign else "no difference", "effect": e, "p": p, "reproduced": verdict(sign, e, p)}
             if r["reproduced"]:
-                lo, hi = tipping(v, second, test, sign, q); t = np.nanmin([lo, hi, np.inf])
+                lo, hi = tipping(v, second, test, sign, q, 0.05 if k in PCT or k == 'awakenings' else 0.25); t = np.nanmin([lo, hi, np.inf])
                 r |= {"tips_down": lo, "tips_up": hi, "tipping": t}
                 for d, g in gaps(S, q).items():
                     r[f"pairs_beyond, {d}"] = f"{(g >= t).sum()} of {len(g)}"
@@ -359,6 +359,12 @@ def part_g(S):
         y = m[k].to_numpy(float); (b, e), (b1, e1) = fit(y, a), fit(y, np.c_[a, D]); g = gap[k].to_numpy(float); rg = g - np.polyval(np.polyfit(age, g, 1), age)
         r = stats.linregress(age[c] / 10, y[c])
         rows.append({"measure": k, "scorers_differ_p": kw(rg), "slope": b, "slope_se": e, "slope_scorer_held": b1, "slope_scorer_held_se": e1, "slope_scorer_C_only": r.slope, "slope_scorer_C_only_se": r.stderr})
+        (b2, e2) = fit(g, np.c_[a, D]); P = np.array([who == w for w in sorted(set(who))], float).T            # person columns: habits come only from people with two scorers
+        habit = lambda i: np.linalg.lstsq(np.c_[P[i], D[i]], y[i], rcond=None)[0][P.shape[1]:]; ids = [np.flatnonzero(who == w) for w in sorted(set(who))]
+        slope = lambda i: np.polyfit(age[i] / 10, y[i] - D[i] @ habit(i), 1)[0]; rng = np.random.default_rng(SEED)
+        draw = [slope(np.concatenate([ids[j] for j in rng.integers(0, len(ids), len(ids))])) for _ in range(1000)]
+        rows[-1] |= {"minus_programs_slope_scorer_held": b2, "minus_programs_slope_scorer_held_se": e2, "slope_within_person_habits": slope(np.arange(len(y))), "within_lo": np.percentile(draw, 2.5), "within_hi": np.percentile(draw, 97.5)}
+    print("people with two scorers", sum(len(set(sc[i])) > 1 for i in ids), "| scorer C, N1 and human minus programs under and over 50:", [(round(m.n1[c & z].mean(), 1), round(gap.n1[c & z].mean(), 1), int((c & z).sum())) for z in (age < 50, age >= 50)])
     return pd.DataFrame(rows)
 
 
@@ -448,10 +454,66 @@ def part_j(S):
             for a, b in pairs:
                 d = c[:, a, q] - c[:, b, q]
                 for g2 in (calm, ~calm):
-                    e.append((abs(d[g2].mean()), abs(d[g2].mean() - (d[g2].mean() + d[~g2].mean()) / 2), 0.0))
-            e = np.array(e); out.append({"dataset": name, "measure": m, "no_repair": e[:, 0].mean(), "shared_from_both": e[:, 1].mean(), "shared_from_both_worst": e[:, 1].max(), "shared_from_group_2": 0.0})
+                    e.append((abs(d[g2].mean()), abs(d[g2].mean() - (d[g2].mean() + d[~g2].mean()) / 2)))
+            e = np.array(e); out.append({"dataset": name, "measure": m, "no_repair": e[:, 0].mean(), "shared_from_both": e[:, 1].mean(), "shared_from_both_worst": e[:, 1].max(), "shared_from_group_2": 0.0})     # zero by algebra: the gap is measured in group 2 itself. L_coverage tests it
     pd.DataFrame(out).to_csv(OUT / "J_unequal.csv", index=False, float_format="%.5g")
     return pd.DataFrame(rows)
+
+
+def weighted(c, a, b, q, order, n1, k, plant=0.0):
+    """Like repair_j, but uses only a share of the gap: the slope of a on b over the shared nights."""
+    x, y = c[:, a, q], c[:, b, q]; g1, g2 = order[:, :n1], order[:, n1:]; n2 = g2.shape[1]; s = g2[:, :k]; xs, ys = x[s], y[s]
+    dx, dy = xs - xs.mean(1, keepdims=True), ys - ys.mean(1, keepdims=True); beta = (dx * dy).sum(1) / (dy ** 2).sum(1)
+    est = x[g1].mean(1) - xs.mean(1) - beta * (y[g2].mean(1) - ys.mean(1)); res = ((dx - beta[:, None] * dy) ** 2).sum(1) / (k - 2)
+    v1, v2 = x[g1].var(1, ddof=1) / n1, res * (1 / k - 1 / n2) + xs.var(1, ddof=1) / n2; df = (v1 + v2) ** 2 / (v1 ** 2 / (n1 - 1) + v2 ** 2 / (k - 2))
+    return 2 * stats.t.sf(abs((est + plant) / np.sqrt(v1 + v2)), df)
+
+
+def part_l(S):
+    """Checks added after a hostile review: groups that really differ, dropping scorer B instead, group size, the shingles study, and habits against noise."""
+    rng = np.random.default_rng(SEED); cov, alt, sca, hab = [], [], [], []; N, B = 30, 1000
+    sets = {**S, "Dreem healthy without two odd nights": np.delete(S["Dreem healthy"], ODD, 0)}
+    for name, c in sets.items():
+        s = c.shape[1]; pairs = list(itertools.permutations(range(s), 2)); wake = c[:, :, 1].mean(1); calm, rest = np.flatnonzero(wake <= np.median(wake)), np.flatnonzero(wake > np.median(wake))
+        for q, m in enumerate(MAIN):
+            hit = {0: [], 10: [], 20: []}
+            for (a, b), (p1, p2) in itertools.product(pairs, ((calm, rest), (rest, calm))):
+                x, y = c[:, a, q], c[:, b, q]; i, j = p1[rng.integers(0, len(p1), (B, N))], p2[rng.integers(0, len(p2), (B, N))]; true = x[p2].mean() - x[p1].mean()
+                for k in hit:
+                    part = [-x[i] / N, y[j] / N] if not k else [-x[i] / N, y[j[:, :k]] / N + (x - y)[j[:, :k]] / k, y[j[:, k:]] / N]
+                    v = np.array([z.shape[1] * z.var(1, ddof=1) for z in part]); df = v.sum(0) ** 2 / sum(w ** 2 / (z.shape[1] - 1) for w, z in zip(v, part))
+                    hit[k].append((abs(sum(z.sum(1) for z in part) - true) < stats.t.isf(0.025, df) * np.sqrt(v.sum(0))).mean())
+            cov.append({"dataset": name, "measure": m, **{f"{w}_{n}": f(h) for k, h in hit.items() for n, w, f in ((k, "mean", np.mean), (k, "worst", min))}})
+    for name, c in S.items():
+        n, s, _ = c.shape; n1 = n // 2; n2 = n - n1; pairs = list(itertools.permutations(range(s), 2)); un = list(itertools.combinations(range(s), 2))
+        for q, m in enumerate(MAIN):
+            x = c[:, :, q]; va = x.var(0, ddof=1).mean(); plant = 2.8 * np.sqrt(va * (1 / n1 + 1 / n2)); r = {"dataset": name, "measure": m}
+            for k in (10, 20, 40):
+                if k <= n2 - 2:
+                    o = [rng.permuted(np.tile(np.arange(n), (SPLITS, 1)), axis=1) for _ in pairs]
+                    r[f"repair_{k}"] = np.mean([(repair_j(c, a, b, q, z, n1, k, plant) < 0.05).mean() for (a, b), z in zip(pairs, o)])
+                    r[f"drop_B_{k}"] = np.mean([(welch(c[z[:, :n1], a, q] + plant, c[z[:, n1:n1 + k], a, q]) < 0.05).mean() for (a, b), z in zip(pairs, o)])
+                    for w, e in (("weighted", plant), ("weighted_false", 0.0)):
+                        f = [(weighted(c, a, b, q, z, n1, k, e) < 0.05).mean() for (a, b), z in zip(pairs, o)]; r[f"{w}_{k}"] = np.mean(f)
+            alt.append(r); vd = np.mean([(x[:, a] - x[:, b]).var(ddof=1) for a, b in un])
+            power = lambda N, k: stats.norm.sf(1.96 - 2.8 * np.sqrt((2 * va / N) / (2 * va / N + vd * (1 / k - 1 / N))))
+            sca.append({"dataset": name, "measure": m, **{f"found_with_20_of_{N}": power(N, 20) for N in (50, 100, 200)}, **{f"needed_of_{N}": next(k for k in range(1, N + 1) if power(N, k) >= 0.7) for N in (50, 100, 200)},
+                        **{f"drop_B_needs_of_{N}": next(k for k in range(1, N + 1) if stats.norm.sf(1.96 - 2.8 * np.sqrt((2 / N) / (1 / N + 1 / k))) >= 0.7) for N in (50, 100, 200)}})
+            typ = lambda z: np.mean([abs((z[:, a] - z[:, b]).mean()) for a, b in un]); null = np.array([typ(rng.permuted(x, axis=1)) for _ in range(2000)])
+            hab.append({"dataset": name, "measure": m, "typical": typ(x), "expected_from_noise": null.mean(), "p": ((null >= typ(x)).sum() + 1) / 2001})
+    m, second, test, claims, _ = zoster(); df = len(m) - 4; n2 = int(second.sum()); out = []; z0 = rng.normal(0, 1, 40000)
+    for key, sign, nm in claims:
+        if sign:
+            e, p = test(m[key].to_numpy(float)); se = abs(e) / stats.t.isf(p / 2, df); r = {"claim": nm, "patients": n2, "controls": len(m) - n2, "effect": e, "p": p}
+            for d, c in S.items():
+                g = np.median([(c[:, a, M.index(key)] - c[:, b, M.index(key)]).std(ddof=1) for a, b in itertools.combinations(range(c.shape[1]), 2)])
+                def stays(k):
+                    v = g * g * (1 / k - 1 / n2); z = e + z0 * np.sqrt(v); return ((2 * stats.t.sf(abs(z) / np.sqrt(se ** 2 + v), df) < 0.05) & (z * e > 0)).mean()
+                r[f"nights_for_80pct, {d}"] = next(k for k in range(2, n2 + 1) if stays(k) >= 0.8)
+            out.append(r)
+    for n, r in (("alternatives", alt), ("scaling", sca), ("habits", hab), ("shingles", out)):
+        pd.DataFrame(r).to_csv(OUT / f"L_{n}.csv", index=False, float_format="%.5g"); print(f"\n== L_{n}\n", pd.DataFrame(r).round(3).to_string(index=False))
+    return pd.DataFrame(cov)
 
 
 def agreement(S):
@@ -462,12 +524,16 @@ def agreement(S):
     sets = {"Wearanize+": [np.array([num(v["ManualScores_1"]), num(v["ManualScores_2"])]) for v in d if v.get("ManualScores_1") and v.get("ManualScores_2") and len(v["ManualScores_1"]) == len(v["ManualScores_2"])]}
     for name, w in (("Dreem healthy", "dodh"), ("Dreem apnea", "dodo")):
         dirs = sorted((DATA / "dreem-scores/scorers" / w).iterdir()); sets[name] = [np.array([json.load(open(x / f.name)) for x in dirs]) for f in sorted(dirs[0].glob("*.json"))]
+    def lean(i, j):
+        """Per stage: net difference as a share of all epochs that only one of the two gave this stage. 0 is fully balanced, 1 fully one-sided."""
+        z = [n[[i, j]][:, (n >= 0).all(0)] for n in nights]; one = lambda s, a, b: sum(((n[a] == s) & (n[b] != s)).sum() for n in z)
+        return {f"lean_{m}": abs(one(s, 0, 1) - one(s, 1, 0)) / (one(s, 0, 1) + one(s, 1, 0)) for s, m in enumerate(("wake", "n1", "n2", "n3", "rem"))}
     rows = []
     for name, nights in sets.items():
         for i, j in itertools.combinations(range(len(nights[0])), 2):
             best = [max((0, -1, 1, -2, 2), key=lambda s: kappa(n[i][max(0, s):n.shape[1] + min(0, s)], n[j][max(0, -s):n.shape[1] + min(0, -s)])) for n in nights]
             sl = np.array([[(n[x] > 0)[(n[i] >= 0) & (n[j] >= 0)].sum() for x in (i, j)] for n in nights]); more = (sl[:, 0] > sl[:, 1]).sum()
-            rows.append({"dataset": name, "pair": f"{i+1}-{j+1}", "nights": len(nights), "kappa": kappa(np.concatenate([n[i] for n in nights]), np.concatenate([n[j] for n in nights])), "nights_best_when_shifted": sum(b != 0 for b in best), "nights_first_scored_more_sleep": more})
+            rows.append({"dataset": name, "pair": f"{i+1}-{j+1}", "nights": len(nights), "kappa": kappa(np.concatenate([n[i] for n in nights]), np.concatenate([n[j] for n in nights])), "nights_best_when_shifted": sum(b != 0 for b in best), "nights_first_scored_more_sleep": more, **lean(i, j)})
     return pd.DataFrame(rows)
 
 
@@ -476,15 +542,20 @@ def ipa():
     rows = []; code = {"W": 0, "N1": 1, "N2": 2, "N3": 3, "R": 4, "REM": 4}; f = DATA / "psg-ipa"; nights = []
     for n in range(1, 6):
         one = []
-        for s in range(1, 13):
-            a = mne.read_annotations(f / f"SN{n}_SleepStages_manual_scorer{s}.edf"); st = np.full(3000, -1)
+        for way, s in itertools.product(("manual", "semiauto"), range(1, 13)):
+            a = mne.read_annotations(f / f"SN{n}_SleepStages_{way}_scorer{s}.edf"); st = np.full(3000, -1)
             for o, du, x in zip(a.onset, a.duration, a.description):
                 w = x.split()[-1].upper().replace("SLEEP STAGE ", "")
                 if w in code:
                     st[int(round(o / 30)):int(round((o + du) / 30))] = code[w]
             one.append(st)
         nights.append(np.array(one))
-    c = cube(nights)
+    both = cube(nights); one, two = both[:, :12], both[:, 12:]; rep = []                      # the same people, the same nights, a second time
+    for q, m in enumerate(MAIN):
+        x, y = one[:, :, q].mean(0), two[:, :, q].mean(0)
+        rep.append({"measure": m, "nights": len(both), "correlation_between_passes": np.corrcoef(x, y)[0, 1], "same_person_moved": abs(x - y).mean(), "two_people_apart": np.mean([abs(i - j) for i, j in itertools.combinations(x, 2)])})
+    pd.DataFrame(rep).to_csv(OUT / "ipa_repeat.csv", index=False, float_format="%.5g"); print(pd.DataFrame(rep).round(2).to_string(index=False))
+    c = cube([n[:12] for n in nights])
     for q, m in enumerate(MAIN):
         mean = c[:, :, q].mean(0)
         rows.append({"measure": m, "nights": len(c), "typical": np.mean([abs(a - b) for a, b in itertools.combinations(mean, 2)]), "furthest": np.ptp(mean), "lowest": mean.min(), "highest": mean.max()})
@@ -492,12 +563,12 @@ def ipa():
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "agreement", "ipa"]
+    want = sys.argv[1:] or ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "L", "agreement", "ipa"]
     OUT.mkdir(exist_ok=True); S = {k: f() for k, f in SETS.items()}
     names = [f.stem[:8] for f in sorted((DATA / "dreem-scores/scorers/dodh/scorer_1").glob("*.json"))]
     assert len(names) == len(S["Dreem healthy"]); ODD[:] = [names.index("095d6e40"), names.index("aa160c78")]
     print({k: v.shape for k, v in S.items()})
     pd.set_option("display.width", 250, "display.max_columns", 40, "display.max_rows", 500)
     for w in want:
-        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "agreement": agreement}[w](S)
+        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "L": part_l, "agreement": agreement}[w](S)
         r.to_csv(OUT / f"{w}.csv", index=False, float_format="%.5g"); print(f"\n== {w}\n", r.round(3).to_string(index=False))

@@ -6,7 +6,7 @@ Most numbers in a sleep study are counted from labels that a trained person gave
 
 ## Repair your own study
 
-If two people scored different groups, let the first person also score about 20 random nights of the second group, then run:
+If two people scored different groups, let the first person also score some random nights of the second group. Table I of the paper says how many: about a third for total sleep, half to two thirds for deep sleep. Then run:
 
 ```
 python scripts/repair.py table.csv
@@ -16,13 +16,13 @@ The table has one row per night (one night per person) and the columns `group` (
 
 ## Rebuild every number
 
-You need Python 3.12. The download is under 10 MB, with no brain recordings, and the whole run takes a few minutes.
+You need Python 3.12. The download is under 15 MB, with no brain recordings, and the whole run takes a few minutes.
 
 ```
 python -m venv env && . env/bin/activate      # Windows: env\Scripts\activate
 pip install -r requirements.txt
 python scripts/get_scores.py                  # public score files, into ~/data or $SCORER_DATA
-python scripts/human_scorers.py               # all parts into results/, or name some: A B C D E F G H I J agreement ipa
+python scripts/human_scorers.py               # all parts into results/, or name some: A B C D E F G H I J L agreement ipa
 python scripts/figures.py                     # into figures/, uses the Liberation Sans font if installed
 python survey/count.py
 ```
@@ -31,24 +31,26 @@ On 2026-12-27 this ran on Linux from an empty download folder and gave the same 
 
 | File in `results/` | In the paper |
 |:--|:--|
-| `A.csv`, `ipa.csv` | Table I, Fig. 2, section III-A |
-| `B.csv` | Table II |
-| `C.csv`, `C_all_25.csv` | Fig. 3, section III-C |
-| `D.csv` | Table III and the tipping points |
-| `E.csv` | sleep trackers, section III-E |
-| `F.csv` | the three scoring programs |
+| `A.csv`, `L_habits.csv`, `ipa.csv`, `ipa_repeat.csv` | Table A1, Fig. 2, section III-A |
+| `B.csv` | Fig. 3 (blue), Table A2 |
+| `C.csv`, `C_all_25.csv` | Fig. 4 |
+| `D.csv` | Table A4 and the tipping points |
+| `E.csv` | sleep trackers |
+| `F.csv`, `H.csv` | Table A5, the three scoring programs |
 | `G.csv`, `G_scorers.csv` | the eleven scorers of the ageing nights |
-| `H.csv` | whether an effect itself changed under the programs |
-| `J.csv`, `J_unequal.csv` | Table IV, the repair with shared nights from group 2, section III-F |
-| `I.csv`, `I_shingles.csv` | the first version of the repair, and the rescored nights the shingles study would need |
-| `K.csv` | Table V, counted from `survey/sample.csv` |
-| `agreement.csv` | kappa, and the one-piece shift in Wearanize+ |
+| `J.csv`, `J_unequal.csv`, `L_alternatives.csv` | Fig. 3 (white), Table A3, the repair |
+| `L_scaling.csv` | Table I, how many nights to rescore |
+| `L.csv` | the repair when the groups really differ |
+| `L_shingles.csv` | nights needed in the shingles study |
+| `K.csv` | Table II, counted from `survey/sample.csv` |
+| `I.csv`, `I_shingles.csv` | an earlier version of the repair, replaced by `J.csv` |
+| `agreement.csv` | kappa, one-sided disagreement, and the shift in Wearanize+ |
 
 [analysis_plan.md](analysis_plan.md) holds the rules and every later change, with dates.
 
 ## Reporting survey in `survey/`
 
-`sample.csv` lists the 165 papers in the order they were drawn, whether each was eligible, what it reports, and the sentence behind that. An AI read them, and no second reader checked it. `fetch.py` made the draw. The database keeps growing, so a new draw will differ.
+`sample.csv` lists the 165 papers in the order they were drawn, whether each was eligible, what it reports, and the sentence behind that. Two AI readers coded them separately (`first_reader.csv`, `second_reader.csv`), and no person has checked it. `fetch.py` made the draw. The database keeps growing, so a new draw will differ.
 
 ## Stage labels in `data/`
 

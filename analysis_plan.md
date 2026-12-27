@@ -85,6 +85,26 @@ Asked for by the author, to give a remedy and not only a warning. All earlier re
 - An AI reads the passages about scoring. Unclear cases are recorded as not stated, and a paper that refers to an earlier one for its methods counts as not stated.
 - 95% intervals are Wilson intervals. The supplements aren't read, which makes reporting look worse than it is.
 
+## Added on 2026-12-27 after a hostile review of the draft: L, and corrections. Written before the new versions ran, but after the reviewer reported similar numbers
+Three AI reviewers attacked the draft. The one on statistics reproduced the tables, found the repair's variance right, and found claims that went too far. Redone:
+- **L_coverage, groups that really differ:** B, I and J only use random halves. Now group 1 is drawn from the calmer half of a dataset and group 2 from the more disturbed half (median of wake after sleep onset), and the other way round, 30 people each with replacement, 1,000 draws per ordered pair and direction. Reported: how often the 95% interval holds the true difference scorer A would find, without repair and with 10 and 20 shared nights, as mean and worst pair, also without the two odd healthy nights.
+- **L_alternatives:** the obvious alternative is to drop scorer B and test only the nights A scored. Same splits, planted differences and k as J.
+- **L_scaling:** the shared nights needed for a 70% chance when one scorer would have 80%, for groups of 50, 100 and 200. By formula, from the spread between people and the spread of the gap between two scorers.
+- **L_shingles replaces I_shingles in the paper.** The old one could rescore more nights than one group has, used a formula that didn't fit the repair, and called about a 50% chance enough. Now: A's nights come from the 25 patients only, the added variance is g² (1/k - 1/25), the true gap is zero, and k is the smallest number with an 80% chance that the finding stays significant in the same direction. Lower REM share, which was tested but left out of the text, is included.
+- **L_habits:** the typical gap is above zero even without habits. Scorer names are shuffled within nights 2,000 times to give the gap expected from noise.
+- **G** adds the slope of human minus programs with age, with the scorer held constant, and the age slope of N1 after removing scorer habits estimated only from people whose two nights had different scorers.
+- **Tipping points** use steps of 0.05 instead of 0.25 for percentages and awakenings.
+- **Survey, second reader:** a second AI that hadn't seen the first one's answers coded all 165 papers from the full texts. Disagreements were settled by going back to the text. The first reader had missed the methods of several papers, so the number of eligible papers changes. All eligible papers among the 165 are counted.
+
+## Added on 2026-12-27 after rounds 2 and 3 of review, before our own versions ran (the reviewer had reported similar numbers)
+- **ipa_repeat:** the 12 PSG-IPA scorers staged the same five nights twice, by hand and later by correcting an automatic scoring, without being told that the nights were the same. Reported: the correlation of their averages between the two passes, and how far one person's average moved against the gap between two people.
+- **Weighted repair (in L_alternatives):** instead of the full gap, a share of it is used, the regression slope of A on B over the shared nights. It's adopted only if its false findings stay between 3 and 7% on average at every k. If not, the simple repair stays and the weighted one is only mentioned.
+- **Fig. 1** used the night with the median spread in deep sleep, but two nights tie, and the one shown had the largest spread in total sleep of all 55. Now the tie goes to the night closer to the median spread in total sleep.
+- **Leaving out scorer B** needs about two thirds of group 2 for the same 70% chance. That row is added to the table of nights.
+- **B** ran 1,000 splits instead of the planned 500, and the projection to 50 per half is now in the paper, because the rates at the real sizes made total sleep look safer than it is.
+- **Survey:** paper 65 was scored with software and reviewed by an expert. It now counts as not stated. A strict count is added of papers that say outright that one person, or each of several, scored everything.
+- The wake and efficiency measures are named more exactly: wake between the first and last sleep epoch, and the share of commonly scored epochs asleep.
+
 **What counts against the idea that scorers matter:** false positive rates near 5% with two scorers, no change of direction in C, tipping points beyond what real scorers show. All are reported, in the abstract too.
 
 ## Rules for the open studies

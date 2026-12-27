@@ -1,0 +1,6 @@
+claim,patients,controls,effect,p,"nights_for_80pct, Dreem healthy","nights_for_80pct, Dreem apnea","nights_for_80pct, Wearanize+"
+more wake after sleep onset,25,32,34.73,0.0024172,4,7,8
+less REM,25,32,-18.226,0.021101,18,18,19
+lower REM share,25,32,-3.8907,0.039969,24,25,24
+lower sleep efficiency,25,32,-6.294,0.018586,9,19,14
+more awakenings,25,32,6.4049,0.043174,25,25,25

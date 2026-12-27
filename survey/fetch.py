@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Draw a random list of recent open access papers and pull out their passages about scoring. python fetch.py [how many, default 150]
+"""Draw a random list of recent open access papers and pull out their passages about scoring. python fetch.py [how many, default 165]
 Writes drawn.csv (the first N papers in reading order; new papers in the database change the draw). sample.csv holds the papers as drawn and read on 2026-12-27. passages.txt holds quotes for reading and isn't published."""
 import csv, html, json, random, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-N = int(sys.argv[1]) if len(sys.argv) > 1 else 150
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 165
 Q = ('OPEN_ACCESS:y AND SRC:MED AND ABSTRACT:polysomnography AND (ABSTRACT:compared OR ABSTRACT:versus OR ABSTRACT:controls OR ABSTRACT:placebo OR ABSTRACT:crossover) '
      'AND PUB_TYPE:"Journal Article" NOT PUB_TYPE:review AND FIRST_PDATE:[2024-01-01 TO 2026-12-26]')
 WORD = re.compile(r"\b(scorers?|scored|scoring|raters?|technicians?|technologists?|AASM|Rechtschaffen|blind(ed)?|inter-?(scorer|rater))\b", re.I)

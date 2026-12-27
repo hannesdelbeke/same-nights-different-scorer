@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch every score file the paper uses. python get_scores.py [folder, default $SCORER_DATA or ~/data]. About 10 MB, no EEG."""
+"""Fetch every score file the paper uses. python get_scores.py [folder, default $SCORER_DATA or ~/data]. About 13 MB, no EEG."""
 import io
 import json
 import os
@@ -27,6 +27,7 @@ def get(url, dest):
 
 
 jobs = [(P + "psg-ipa/1.0.0/Sleep_stages/Annotations/manual/" + n, D / "psg-ipa" / n) for n in (f"SN{i}_SleepStages_manual_scorer{s}.edf" for i in range(1, 6) for s in range(1, 13))]
+jobs += [(P + f"psg-ipa/1.0.0/Sleep_stages/Annotations/semiauto/SN{i}_SleepStages_semiauto_scorer{s}.edf", D / "psg-ipa" / f"SN{i}_SleepStages_semiauto_scorer{s}.edf") for i in range(1, 6) for s in range(1, 13)]
 E = P + "sleep-edfx/1.0.0/"
 jobs += [(E + "sleep-cassette/" + n, D / "sleep-cassette-hypnograms" / n) for n in re.findall(r'href="(SC4\w+-Hypnogram\.edf)"', read(E + "sleep-cassette/").decode())]
 jobs += [(E + "SC-subjects.xls", D / "sleep-cassette-hypnograms/SC-subjects.xls"), (E + "ST-subjects.xls", D / "reanalysis/temazepam/ST-subjects.xls"),

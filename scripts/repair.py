@@ -4,6 +4,7 @@
 python repair.py table.csv        columns: group (1 or 2), scorer_a, scorer_b. One row per night (one night per person), one sleep measure.
 Scorer A did all of group 1, scorer B all of group 2, and A also scored some randomly chosen nights of group 2.
 Leave scorer_b empty for group 1, and scorer_a empty for the nights of group 2 that A didn't score.
+If A can score all of group 2, do that instead: an ordinary test on A's scores is then better. Not for the same people under two conditions.
 """
 import sys
 
@@ -16,6 +17,10 @@ def repair(group, a, b):
     """Difference (group 2 minus group 1) as scorer A would have found it, with 95% interval and p."""
     group, a, b = np.asarray(group), np.asarray(a, float), np.asarray(b, float)
     one, two = a[group == 1], group == 2; both = two & np.isfinite(a); rest = two & ~np.isfinite(a)
+    if set(group.tolist()) != {1, 2}:
+        raise ValueError("the group column must hold 1 and 2, both present, and nothing else")
+    if len(one) < 2 or np.isinf(a).any() or np.isinf(b).any():
+        raise ValueError("needs at least 2 people in group 1, and no infinite values")
     if np.isnan(one).any() or np.isnan(b[two]).any() or both.sum() < 4 or rest.sum() == 1:
         raise ValueError("needs A for all of group 1, B for all of group 2, A for at least 4 nights of group 2, and not exactly one night left unshared")
     n1, n2, k = len(one), two.sum(), both.sum(); gap = a[both] - b[both]
@@ -30,3 +35,8 @@ if __name__ == "__main__":
     t = pd.read_csv(sys.argv[1])
     for k, v in repair(t.group, t.scorer_a, t.scorer_b).items():
         print(f"{k:15} {v:.4g}")
+    s = t[(t.group == 2) & t.scorer_a.notna()]; gap = s.scorer_a - s.scorer_b; far = (gap - gap.median()).abs(); odd = far > 5 * max(far.median(), 1e-9)
+    if len(s) < 10:
+        print("warning: fewer than 10 shared nights, so one failed scoring can spoil the result")
+    for i in gap[odd].index:
+        print(f"check line {i + 2} for a failed scoring: A minus B is {gap[i]:.4g}, against a median of {gap.median():.4g}")

@@ -1,0 +1,166 @@
+order,pmcid,eligible,reason_if_not,scorers_stated,allocation_known,blind_stated,agreement_reported,sentence
+1,PMC13854961,no,device/algorithm/scoring-method study,,,,,
+2,PMC13287269,no,device/algorithm/scoring-method study,,,,,
+3,PMC11885246,yes,,0,0,0,0,PSG sleep staging is based on the American Academy of Sleep Medicine Sleep and Related Events Determination Manual (version 2.6).
+4,PMC11596988,yes,,0,0,1,0,"Sleep scoring was performed by expert sleep physicians according to standard criteria of the AASM, blinded to clinical features and before final diagnosis."
+5,PMC10877854,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+6,PMC13357497,yes,,1,1,0,0,"The PSGs were scored in accordance with the American Academy of Sleep Medicine (AASM) manual, Version 2.6, by a single scorer supported by Noxturnal, software version 6.2.2, automated sleep and respiratory analysis."
+7,PMC12689090,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+8,PMC13047119,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+9,PMC13764781,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+10,PMC13569431,yes,,0,0,0,0,"Sleep stages and respiratory events were scored in 30-second epochs by certified medical electrophysiology technologists at the Montreal site, according to standard international criteria of the American Academy of Sleep Medicine."
+11,PMC11802275,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+12,PMC12697040,yes,,1,1,1,0,All PSG recordings were independently scored by two certified sleep technicians who were blinded to the treatment allocation to minimize assessment bias.
+13,PMC12552668,yes,,0,0,0,0,"Sleep stages were scored in 30-second epochs. fNIRS signals, acquired at 1-second intervals, were downsampled to 30-second averages for temporal alignment with PSG-derived sleep stages."
+14,PMC13280270,yes,,0,0,0,0,Sleep stages were manually scored in 30-s epochs according to the american academy of sleep medicine (AASM) manual for the Scoring of sleep and associated events.
+15,PMC13523871,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+16,PMC11443814,yes,,0,0,0,0,The American Academy of Sleep Medicine (AASM) scoring guidelines were followed:
+17,PMC11298260,yes,,0,0,0,0,(no sentence on who scored sleep)
+18,PMC13772393,yes,,1,1,0,0,"PSG recordings were independently scored by two trained raters according to The AASM Manual for the Scoring of Sleep and Associated Events (Version 3, 2023), and disagreements were resolved by a third rater [24]."
+19,PMC12998684,yes,,0,0,0,0,(no sentence on who scored sleep)
+20,PMC12755969,yes,,0,0,0,0,"The PSG results were interpreted following the standards outlined in the American Academy of Sleep Medicine (AASM) Manual for the Scoring of Sleep and Associated Events, version 2.6."
+21,PMC13801142,yes,,0,0,0,0,Recordings were scored by registered sleep technologists and interpreted by a paediatric sleep physician.
+22,PMC11204545,yes,,0,0,0,0,"Apneas, hypopneas and electroencephalogram recordings were manually scored according to guidelines."
+23,PMC11585036,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+24,PMC13683695,yes,,0,0,1,0,"Strengths included the large inpatient sample, blinded PSG scoring, and rigorous covariate control."
+25,PMC13474267,no,device/algorithm/scoring-method study,,,,,
+26,PMC13156611,yes,,1,1,0,0,"Three personnel (M.P., R.G. and a blinded sleep physiologist) used the AASM guidelines to independently sleep score the recordings, with each person viewing the data in 30 sec epochs (61.1666 pixels/second) and with 50 µV amplitude range (4.6 µV/pixel)."
+27,PMC10860396,no,device/algorithm/scoring-method study,,,,,
+28,PMC12649793,yes,,0,0,0,0,Sleep stages were scored according to standard Rechtshaffen and Kales (R&K) criteria.
+29,PMC11315983,yes,,0,0,0,0,"Overnight PSG was performed using Grass-Telefactor twin version 2.6 (West Warwick, RI, USA) and scored manually according to the American Academy of Sleep Medicine (AASM) Manual for the Scoring of Sleep and Associated Events, version 2.6."
+30,PMC12874790,no,study protocol,,,,,
+31,PMC11878631,yes,,1,1,1,0,"A blinded, independent, certified sleep technician (Sleep Well PSG, Canada) visually scored night recordings after the Rechtschaffen & Kales guidelines, in conjunction with the AASM guidelines, in 30-s epochs."
+32,PMC13529878,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+33,PMC12485501,yes,,0,0,0,0,Sleep staging was determined by analyzing digital data that recorded the time spent in each sleep stage and the latency to sleep onset.
+34,PMC12788250,no,device/algorithm/scoring-method study,,,,,
+35,PMC12204221,yes,,0,0,0,0,Professional technicians manually scored sleep stages and associated events according to the American Academy of Sleep Medicine (AASM) rule (version 2.4).
+36,PMC12338228,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+37,PMC13593451,yes,,1,1,1,1,"Each recording was scored independently by two registered technologists; epoch-by-epoch agreement was high (Cohen’s κ = 0.86), and discrepant or ambiguous epochs were adjudicated to consensus by a board-certified sleep physician. || Sleep stages were scored in 30-s epochs according to American Academy of Sleep Medicine criteria by experienced polysomnographic technologists who remained blinded to clinical outcomes."
+38,PMC13704093,yes,,0,0,0,0,EEG data were analyzed in 30-second epochs using SOMNOmedics PSG analysis software (Domino panel ver. 3.0.0.8) with manual editing.
+39,PMC13611022,no,device/algorithm/scoring-method study,,,,,
+40,PMC10851847,yes,,0,0,0,0,"TST (defined as time [min] of total sleep duration), WASO (defined as the time [min] spent awake between the onset of persistent sleep and lights on), and latency to persistent sleep (LPS) (defined as time [min] from lights off to persistent sleep) from each overnight PSG recording were scored centrally."
+41,PMC11774635,no,"questionnaire validation, no sleep-stage comparison",,,,,
+42,PMC11188932,no,device/algorithm/scoring-method study,,,,,
+43,PMC12184780,yes,,1,1,1,0,"The sleep records were scored by a senior technician who was blind to the study, as according to the American Academy of Sleep Medicine Manual for the Scoring of Sleep and Associated Events version 2.3."
+44,PMC12911968,yes,,0,0,0,0,Sleep data were scored according to the standard criteria of the American Academy of Sleep Medicine (AASM).
+45,PMC11965340,yes,,0,0,0,0,(no sentence on who scored sleep)
+46,PMC11998692,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+47,PMC13518261,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+48,PMC11340931,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+49,PMC11489947,no,device/algorithm/scoring-method study,,,,,
+50,PMC10948811,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+51,PMC11150508,yes,,1,0,1,0,"Following each PSG session, trained raters (N.H., W.D.) who were blind to diagnosis and treatment assigned a sleep stage (rapid eye movement (REM), wake, movement, or non-rapid eye movement (NREM)) to each 30-second epoch between Lights-Out and Lights-On."
+52,PMC13055050,no,review/meta-analysis,,,,,
+53,PMC13373934,no,no polysomnographic sleep measure compared (questionnaire/polygraphy/other),,,,,
+54,PMC12080232,no,no polysomnographic sleep measure compared (questionnaire/polygraphy/other),,,,,
+55,PMC11675557,yes,,1,1,1,0,All signals were recorded automatically and analyzed in a blinded manner by an experienced evaluator.
+56,PMC12561869,no,device/algorithm/scoring-method study,,,,,
+57,PMC13476348,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+58,PMC13611820,no,device/algorithm/scoring-method study,,,,,
+59,PMC12410013,yes,,1,1,1,0,"The sleep data was scored in 30-s epochs as stage Wake, N1, N2, N3 or REM by a trained and experienced rater blinded to the subjects’ demographics using standard criteria."
+60,PMC12603085,no,device/algorithm/scoring-method study,,,,,
+61,PMC13410791,yes,,0,0,0,0,(no sentence on who scored sleep)
+62,PMC13357494,no,device/algorithm/scoring-method study,,,,,
+63,PMC13465423,no,device/algorithm/scoring-method study,,,,,
+64,PMC12680655,yes,,0,0,0,0,All PSGs were scored according to the AASM 2012 2.0 criteria.
+65,PMC12524338,yes,,1,1,0,0,"Physiological data, including key sleep architecture metrics such as total sleep time, sleep efficiency, wake after sleep onset, and REM and deep sleep durations, were analyzed using the Noxturnal software version 7.1.1 (Nox Medical, Reykjavik, Iceland) and reviewed by a sleep expert."
+66,PMC11572750,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+67,PMC13510262,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+68,PMC13702878,no,device/algorithm/scoring-method study,,,,,
+69,PMC12602567,yes,,0,0,0,0,"Certified sleep technicians scored each study, and board-certified sleep specialists reviewed the results according to the American Academy of Sleep Medicine Scoring Manual, version 2.6 (2020 update)."
+70,PMC12016434,yes,,0,0,0,0,(no sentence on who scored sleep)
+71,PMC12563266,yes,,1,1,0,0,"Sleep stages and artifact rejection were manually scored by an experienced sleep researcher, following the American Academy of Sleep Medicine (AASM) guidelines, based on 30 s epochs."
+72,PMC11509515,yes,,0,0,0,0,(no sentence on who scored sleep)
+73,PMC13798748,yes,,0,0,0,0,"All polysomnographic studies were performed using AASM criteria, scored by registered technologists using the AASM Scoring Manual and reviewed by a board-certified sleep medicine physician."
+74,PMC13641665,yes,,0,0,0,0,"PSGs recordings were scored for variables including time in bed (TIB = time between “lights out” and “awake”), sleep efficiency (SE = total sleep time (TST)/TIB × 100%), TST, wake after sleep onset (WASO = total minutes scored as “wake” between “sleep onset” and “awake”), sleep onset latency (SOL = total minutes scored as “wake” between “lights out” and “sleep onset”), number of awakenings (defined as > 30 seconds), as well as the time and percentage of each sleep stage (N1, N2, N3, and rapid eye movement sleep [REM]) using the Profusion software (Compumedics, Abbotsford, Victoria, Australia)."
+75,PMC13568543,yes,,0,0,0,0,Polysomnography was conducted and scored using standardised techniques approved by the American Academy of Sleep Medicine (AASM).[13] The AASM guidelines were also adopted for manual CPAP titration in the current study.[14]
+76,PMC13161577,no,device/algorithm/scoring-method study,,,,,
+77,PMC12268778,no,no sleep amounts compared; staging used in real time to guide deprivation,,,,,
+78,PMC12561296,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+79,PMC12471481,yes,,1,0,0,0,All sleep studies were performed and manually scored by two experienced sleep technologists (RPSGTs) in accordance with the AASM scoring manual and guidelines.
+80,PMC11567611,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+81,PMC13206859,yes,,0,0,0,0,(no sentence on who scored sleep)
+82,PMC11917200,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+83,PMC13120403,no,device/algorithm/scoring-method study,,,,,
+84,PMC12942143,yes,,0,0,0,0,(no sentence on who scored sleep)
+85,PMC13530464,no,review/meta-analysis,,,,,
+86,PMC11296376,yes,,0,0,0,0,"PSG records were manually analyzed by sleep technicians, according to the American Academy of Sleep Medicine criteria."
+87,PMC12426695,no,sleep microarchitecture only (spindles/slow waves); no macro sleep comparison in results,,,,,
+88,PMC12170893,yes,,1,1,0,0,"Visual sleep stage scoring observing the criteria of the AASM was done by two independent scorers using Rembrandt Analysis Manager (version 8, Embla Systems). || Apparent discrepancies between scores were resolved by a third scoring expert."
+89,PMC13723501,yes,,0,0,0,0,"Certified technologists and physicians, accredited by the American Academy of Sleep Medicine (AASM) scored the PSG data according to the AASM guidelines in place at the time of the study, assessing sleep stages, respiratory events, and movement disorders."
+90,PMC12640098,yes,,0,0,0,0,Sleep recordings were scored according to the latest version of the American Academy of Sleep Medicine (AASM) Manual for the Scoring of Sleep and Associated Events applicable in the corresponding year.
+91,PMC11405711,yes,,0,0,0,0,The sleep and video/audio signals recorded by polysomnography were analyzed and visually scored according to the international criteria.
+92,PMC12950006,yes,,0,0,0,0,(no sentence on who scored sleep)
+93,PMC11871638,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+94,PMC12738361,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+95,PMC11109906,no,device/algorithm/scoring-method study,,,,,
+96,PMC7616468,no,"sleep measures descriptive or correlational only, no group/condition comparison",,,,,
+97,PMC11202265,no,"sleep measures descriptive or correlational only, no group/condition comparison",,,,,
+98,PMC13025067,no,study protocol,,,,,
+99,PMC12647562,no,no polysomnographic sleep measure compared (questionnaire/polygraphy/other),,,,,
+100,PMC10934584,no,automatic sleep staging (expert only confirmed it),,,,,
+101,PMC12902798,yes,,1,1,0,0,Sleep stages and respiratory events were scored by a trained sleep technician using standardized AASM 2.3 criteria.
+102,PMC13777966,no,device/algorithm/scoring-method study,,,,,
+103,PMC11438448,yes,,0,0,0,0,(no sentence on who scored sleep)
+104,PMC11275503,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+105,PMC13619066,yes,,0,0,0,0,"PSG recordings from both hospitals were scored according to the American Academy of Sleep Medicine (AASM) criteria (version 3) (Troester et al. 2023), using standard definitions of apnea (≥ 90% airflow reduction for ≥ 10 s) and hypopnea (≥ 30% airflow reduction for ≥ 10 s associated with ≥ 3% oxygen desaturation or arousal)."
+106,PMC12713970,no,device/algorithm/scoring-method study,,,,,
+107,PMC12152965,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+108,PMC13771001,yes,,0,0,0,0,"In addition, unlike some prior studies, which relied on automated sleep scoring algorithms18,19, our vPSG data were manually scored by trained personnel."
+109,PMC13399473,yes,,0,0,0,0,(no sentence on who scored sleep)
+110,PMC13214429,no,animal study,,,,,
+111,PMC12816650,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+112,PMC11744251,no,"sleep measures descriptive or correlational only, no group/condition comparison",,,,,
+113,PMC10969975,yes,,0,0,0,0,Sleep staging and respiratory events were scored manually according to standard criteria.
+114,PMC12661478,no,"survey of training programmes, no sleep measures",,,,,
+115,PMC11259294,no,study protocol,,,,,
+116,PMC11363667,no,"questionnaire validation, no sleep-stage comparison",,,,,
+117,PMC13073419,no,device/algorithm/scoring-method study,,,,,
+118,PMC11747538,no,device/algorithm/scoring-method study,,,,,
+119,PMC13482020,yes,,0,0,0,0,Recordings were manually scored by trained technicians according to American Academy of Sleep Medicine (AASM) criteria (Ballard et al.).
+120,PMC13350564,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+121,PMC13803508,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+122,PMC11898945,yes,,0,0,0,0,(no sentence on who scored sleep)
+123,PMC11753363,no,device/algorithm/scoring-method study,,,,,
+124,PMC13357880,yes,,0,0,0,0,"All PSG studies were scored manually in 30‐s epochs for sleep stages (N1, N2, N3 and REM) by trained paediatric sleep technicians using Compumedics ProFusion software."
+125,PMC12592818,no,device/algorithm/scoring-method study,,,,,
+126,PMC13113338,yes,,1,1,0,0,All recordings were scored and interpreted according to the American Academy of Sleep Medicine (AASM) criteria by a single experienced physician (B.B) to ensure consistency across evaluations.
+127,PMC13046097,no,device/algorithm/scoring-method study,,,,,
+128,PMC13854372,yes,,1,1,1,0,PSG scoring was conducted according to the American Academy of Sleep Medicine 2012 guidelines by a scorer blinded to the clinical details.
+129,PMC10959312,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+130,PMC11694025,yes,,0,0,0,0,All sleep parameters and stages were collected and analyzed by experienced polysomnography technicians according to the American Academy of Sleep Medicine standards.
+131,PMC12775169,yes,,0,0,0,0,(no sentence on who scored sleep)
+132,PMC13193634,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+133,PMC12268424,no,PSG scored for groaning/other events; sleep measures not compared in text or tables,,,,,
+134,PMC13341984,yes,,0,0,1,0,Certified technologists who were not aware of the child’s clinical presentation or any previous PSG results scored each PSG at a central data coordinating center according to published American Academy of Sleep Medicine recommendations for children.
+135,PMC11725649,yes,,1,0,1,0,"Each 30-s epoch was scored according to standard criteria as WAKE, Rapid Eye Movement Sleep (REM), N1, N2, or N3 by expert raters blind to diagnosis. || Scoring was conducted by experts (OL, LZ, RP) with established inter-rater reliability who were blind to diagnosis."
+136,PMC11456313,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+137,PMC12540495,no,device/algorithm/scoring-method study,,,,,
+138,PMC11448031,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+139,PMC13737120,no,device/algorithm/scoring-method study,,,,,
+140,PMC12508631,no,device/algorithm/scoring-method study,,,,,
+141,PMC13658252,yes,,0,0,1,0,"In addition, the centralized reading of PSG data was blinded to study intervention. || PSG recordings were scored centrally according to AASM Scoring Manual Version 3.0 guidelines [48]."
+142,PMC13178523,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+143,PMC13623179,yes,,0,0,0,0,(no sentence on who scored sleep)
+144,PMC12700247,yes,,0,0,1,0,"Thirty-four repeat sleep studies (18 on NOT, 16 on control) were performed a median of 11.3 months after randomization, each scored using standardized scoring criteria (but without an airflow channel), blinded to assignment."
+145,PMC13775285,no,device/algorithm/scoring-method study,,,,,
+146,PMC12426705,no,PSG used only to screen; no named sleep measures in text or tables,,,,,
+147,PMC11828704,yes,,0,0,0,0,PSG studies were scored by sleep lab technicians according to the American Academy of Sleep Medicine (AASM) scoring criteria.
+148,PMC11609610,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+149,PMC13186493,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+150,PMC13707580,no,device/algorithm/scoring-method study,,,,,
+151,PMC12514017,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+152,PMC12721911,no,sleep microarchitecture only (spindles/slow waves); no macro sleep comparison in results,,,,,
+153,PMC11466020,yes,,1,1,1,0,Sleep recordings were manually scored by a neurologist blinded to the patient’s status (XD).
+154,PMC11829745,no,no polysomnographic sleep measure compared (questionnaire/polygraphy/other),,,,,
+155,PMC11744237,yes,,0,0,0,0,"Sleep, limb movements (LM), and arousals were scored according to AASM (Berry et al., )."
+156,PMC13357495,no,device/algorithm/scoring-method study,,,,,
+157,PMC12552798,yes,,1,1,0,1,"Scoring was performed manually by a board-certified sleep physician with over five years of clinical experience in sleep medicine. || A second certified physician independently reviewed 20% of the studies to further enhance reliability, with inter-rater agreement assessed (κ = 0.87)."
+158,PMC13476445,no,device/algorithm/scoring-method study,,,,,
+159,PMC13819737,yes,,1,1,1,0,"Sleep staging (wake, N1, N2, N3 and rapid eye movement [REM]) was conducted by a trained sleep technologist blinded to the study using standardised procedures (Berry et al. )."
+160,PMC10890657,no,no polysomnographic sleep measure compared (questionnaire/polygraphy/other),,,,,
+161,PMC12513230,no,device/algorithm/scoring-method study,,,,,
+162,PMC12985860,yes,,1,1,0,0,"All PSG recordings were visually scored by a trained investigator using Hypnolab 1.2 sleep software (SWS Soft, Troina, Italy), with sleep parameters tabulated for statistical analysis."
+163,PMC13526156,no,PSG used only to diagnose/select or only breathing events; no sleep time/stage comparison reported,,,,,
+164,PMC12778216,no,"portable EEG device explicitly contrasted with polysomnography, not PSG",,,,,
+165,PMC12923483,yes,,1,1,1,0,"PSG recordings were scored by a certified sleep technologist from an accredited sleep lab (see acknowledgement), blinded to clinical data and baseline screening results from the previous HSAT recordings."
