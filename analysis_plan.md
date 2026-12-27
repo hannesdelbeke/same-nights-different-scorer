@@ -66,6 +66,25 @@ One reviewer recalculated A, B, C and PSG-IPA from the raw files and got the sam
 - **H, added on 2026-12-26:** a finding that loses p < 0.05 hasn't necessarily changed. For the three claims the paper says didn't hold under the programs, the change in the effect now has a 95% interval from resampling people. It covers zero for the shingles awakenings with all three programs, and for the bus study with one. `reanalysis/` had found the same.
 - The supplement of the shingles study was read. It names "experienced sleep technicians" and doesn't say who scored which group.
 
+## Added on 2026-12-27: I, can a study be repaired? Written before it ran
+Asked for by the author, to give a remedy and not only a warning. All earlier results were known.
+- **Repair:** as in B, group 1 is scored by A and group 2 by B. Now both also score k shared nights, half from each group. The mean A minus B difference on those nights is subtracted from the group difference, and its uncertainty is added: each night's total contribution to the estimate is taken as one value, variances are summed over the four strata (group, shared or not), with Satterthwaite degrees of freedom. k is 6, 10 and 20, and 40 where the groups are large enough. 1,000 splits per ordered pair.
+- **False findings:** share of splits with p < 0.05, true difference zero. The repair works if this is 3 to 7%.
+- **Cost:** a true difference is planted, sized so that one scorer for everyone would find it about 80% of the time. Reported: how often one scorer and the repair find it.
+- **Applied to the shingles study:** if a second person rescored k of its nights and turned out to have the same habit on average, how large must k be for each finding to stay significant? The extra uncertainty is the night-to-night SD of the difference between two scorers (median Dreem pair, and Wearanize+) divided by the square root of k. This treats it as independent of the study's own error.
+- **Limit known beforehand:** the repair assumes a habit is the same size in both groups. These data can't test that.
+
+## Added on 2026-12-27 after the results of I were seen: J and the reporting survey, both written before they ran
+**J, a repair that doesn't assume equal habits.** I takes its shared nights from both groups, so it is only right if the habit is the same in both. In J the scorer of group 1 rescores k random nights of group 2 only. That estimates what group 1's scorer would have found in group 2, whatever the habit is there. Same measures, splits, planted differences and success rule as I, k as far as 2 nights of group 2 stay unshared.
+- **Test with groups that really differ:** each dataset is split at the median of wake after sleep onset (mean of its scorers) into calm and disturbed nights. For every ordered pair and both ways round, the expected error against scorer A doing everything is reported without repair, with I and with J.
+
+**K, how often do papers say who scored what?** Europe PMC, open access research articles first published from 2024-01-01 to 2026-12-26 with polysomnography in the abstract and a word for a comparison (compared, versus, controls, placebo, crossover). Put in random order with a fixed seed and read in that order until 60 are eligible.
+- **Eligible:** original study in humans, sleep measures from polysomnography that people scored or that the paper doesn't say were scored automatically, compared between groups or conditions. Not eligible: reviews, protocols, case reports, method papers on scoring or devices, polysomnography used only to diagnose or select people, and papers whose readable text lacks its methods.
+- **Recorded per paper, with the sentence it rests on:** whether the number of scorers is stated, whether a reader can tell who scored which group or condition (one scorer for all counts as yes), whether the scorers were blind to group or condition, whether agreement between scorers is reported for this study.
+- **Settled while reading:** only sleep time and sleep stages count as sleep measures, not breathing events. A single named or singular scorer ("a trained technician") counts as one person who scored everything. 165 papers were read to reach 60.
+- An AI reads the passages about scoring. Unclear cases are recorded as not stated, and a paper that refers to an earlier one for its methods counts as not stated.
+- 95% intervals are Wilson intervals. The supplements aren't read, which makes reporting look worse than it is.
+
 **What counts against the idea that scorers matter:** false positive rates near 5% with two scorers, no change of direction in C, tipping points beyond what real scorers show. All are reported, in the abstract too.
 
 ## Rules for the open studies

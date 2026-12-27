@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Would a sleep study reach the same conclusion if another trained person had scored it?
 
-python human_scorers.py [A B C D E F G H agreement ipa] default: all, writes results/*.csv and prints a summary
+python human_scorers.py [A B C D E F G H I J agreement ipa] default: all, writes results/*.csv and prints a summary
 Rules: "analysis_plan.md". Needs only score files, no EEG (get_scores.py fetches them).
 """
 import itertools
@@ -388,6 +388,72 @@ def part_h(S):
     return pd.DataFrame(rows)
 
 
+def repair_p(c, a, b, q, order, n1, k, plant=0.0):
+    """Group 1 scored by a, group 2 by b, k nights (half per group) by both. p of the group difference after subtracting the mean a - b on the shared nights."""
+    x, y = c[:, a, q], c[:, b, q]; d = (x - y) / k; h = k // 2; n2 = order.shape[1] - n1; g1, g2 = order[:, :n1], order[:, n1:]
+    part = [x[g1[:, :h]] / n1 - d[g1[:, :h]], x[g1[:, h:]] / n1, -y[g2[:, :h]] / n2 - d[g2[:, :h]], -y[g2[:, h:]] / n2]
+    v = np.array([z.shape[1] * z.var(1, ddof=1) for z in part]); df = v.sum(0) ** 2 / sum(w ** 2 / (z.shape[1] - 1) for w, z in zip(v, part))
+    return 2 * stats.t.sf(abs((sum(z.sum(1) for z in part) + plant) / np.sqrt(v.sum(0))), df)
+
+
+def part_i(S):
+    """Repair by shared nights: false findings, and how often a real difference is still found. Writes I_shingles.csv too."""
+    rows = []; rng = np.random.default_rng(SEED)
+    for name, c in S.items():
+        n, s, _ = c.shape; n1 = n // 2; n2 = n - n1; pairs = list(itertools.permutations(range(s), 2))
+        for q, m in enumerate(MAIN):
+            plant = 2.8 * np.sqrt(c[:, :, q].var(0, ddof=1).mean() * (1 / n1 + 1 / n2)); r = {"dataset": name, "group_1": n1, "group_2": n2, "measure": m, "planted": plant}
+            new = lambda: rng.permuted(np.tile(np.arange(n), (SPLITS, 1)), axis=1)
+            both = lambda a, b, o, e: (welch(c[o[:, :n1], a, q] + e, c[o[:, n1:], b, q]) < 0.05).mean()
+            r["false_one"] = np.mean([both(a, a, new(), 0) for a in range(s)]); r["false_two"] = np.mean([both(a, b, new(), 0) for a, b in pairs]); r["found_one"] = np.mean([both(a, a, new(), plant) for a in range(s)])
+            for k in (6, 10, 20, 40):
+                if k // 2 <= n1 - 2:
+                    f = [(repair_p(c, a, b, q, new(), n1, k) < 0.05).mean() for a, b in pairs]
+                    r[f"false_{k}"], r[f"false_{k}_worst"] = np.mean(f), max(f); r[f"found_{k}"] = np.mean([(repair_p(c, a, b, q, new(), n1, k, plant) < 0.05).mean() for a, b in pairs])
+            rows.append(r)
+    m, second, test, claims, _ = zoster(); df = len(m) - 4; out = []
+    sd = lambda c, q: np.median([(c[:, a, q] - c[:, b, q]).std(ddof=1) for a, b in itertools.combinations(range(c.shape[1]), 2)])
+    for key, sign, nm in claims:
+        if sign:
+            e, p = test(m[key].to_numpy(float)); se = abs(e) / stats.t.isf(p / 2, df); r = {"claim": nm, "effect": e, "p": p}
+            for d, c in S.items():
+                g = sd(c, M.index(key)); r[f"night_sd, {d}"] = g
+                r[f"nights_needed, {d}"] = next((k for k in range(2, len(m) + 1) if 2 * stats.t.sf(abs(e) / np.sqrt(se ** 2 + g ** 2 / k), df) < 0.05), np.nan)
+            out.append(r)
+    pd.DataFrame(out).to_csv(OUT / "I_shingles.csv", index=False, float_format="%.5g")
+    return pd.DataFrame(rows)
+
+
+def repair_j(c, a, b, q, order, n1, k, plant=0.0):
+    """Group 1 scored by a, group 2 by b, and a also rescores the first k nights of group 2."""
+    x, y = c[:, a, q], c[:, b, q]; g1, g2 = order[:, :n1], order[:, n1:]; n2 = g2.shape[1]
+    part = [x[g1] / n1, -y[g2[:, :k]] / n2 - (x - y)[g2[:, :k]] / k, -y[g2[:, k:]] / n2]
+    v = np.array([z.shape[1] * z.var(1, ddof=1) for z in part]); df = v.sum(0) ** 2 / sum(w ** 2 / (z.shape[1] - 1) for w, z in zip(v, part))
+    return 2 * stats.t.sf(abs((sum(z.sum(1) for z in part) + plant) / np.sqrt(v.sum(0))), df)
+
+
+def part_j(S):
+    """Repair with the shared nights taken from group 2 only. Writes J_unequal.csv: expected error when the groups really differ."""
+    rows, out = [], []; rng = np.random.default_rng(SEED)
+    for name, c in S.items():
+        n, s, _ = c.shape; n1 = n // 2; n2 = n - n1; pairs = list(itertools.permutations(range(s), 2)); wake = c[:, :, 1].mean(1); calm = wake <= np.median(wake)
+        new = lambda: rng.permuted(np.tile(np.arange(n), (SPLITS, 1)), axis=1)
+        for q, m in enumerate(MAIN):
+            plant = 2.8 * np.sqrt(c[:, :, q].var(0, ddof=1).mean() * (1 / n1 + 1 / n2)); r = {"dataset": name, "group_1": n1, "group_2": n2, "measure": m, "planted": plant}
+            for k in (6, 10, 20, 40):
+                if k <= n2 - 2:
+                    f = [(repair_j(c, a, b, q, new(), n1, k) < 0.05).mean() for a, b in pairs]
+                    r[f"false_{k}"], r[f"false_{k}_worst"] = np.mean(f), max(f); r[f"found_{k}"] = np.mean([(repair_j(c, a, b, q, new(), n1, k, plant) < 0.05).mean() for a, b in pairs])
+            rows.append(r); e = []
+            for a, b in pairs:
+                d = c[:, a, q] - c[:, b, q]
+                for g2 in (calm, ~calm):
+                    e.append((abs(d[g2].mean()), abs(d[g2].mean() - (d[g2].mean() + d[~g2].mean()) / 2), 0.0))
+            e = np.array(e); out.append({"dataset": name, "measure": m, "no_repair": e[:, 0].mean(), "shared_from_both": e[:, 1].mean(), "shared_from_both_worst": e[:, 1].max(), "shared_from_group_2": 0.0})
+    pd.DataFrame(out).to_csv(OUT / "J_unequal.csv", index=False, float_format="%.5g")
+    return pd.DataFrame(rows)
+
+
 def agreement(S):
     """Cohen's kappa per pair over all pieces, and the time shift at which two scorers match best."""
     def kappa(a, b):
@@ -426,12 +492,12 @@ def ipa():
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["A", "B", "C", "D", "E", "F", "G", "H", "agreement", "ipa"]
+    want = sys.argv[1:] or ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "agreement", "ipa"]
     OUT.mkdir(exist_ok=True); S = {k: f() for k, f in SETS.items()}
     names = [f.stem[:8] for f in sorted((DATA / "dreem-scores/scorers/dodh/scorer_1").glob("*.json"))]
     assert len(names) == len(S["Dreem healthy"]); ODD[:] = [names.index("095d6e40"), names.index("aa160c78")]
     print({k: v.shape for k, v in S.items()})
     pd.set_option("display.width", 250, "display.max_columns", 40, "display.max_rows", 500)
     for w in want:
-        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "agreement": agreement}[w](S)
+        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "agreement": agreement}[w](S)
         r.to_csv(OUT / f"{w}.csv", index=False, float_format="%.5g"); print(f"\n== {w}\n", r.round(3).to_string(index=False))

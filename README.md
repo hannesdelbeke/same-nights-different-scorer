@@ -1,8 +1,18 @@
 # Same nights, different scorer
 
-Code, stage labels and results for the paper "Same Nights, Different Scorer: How Much the Person Scoring Sleep Can Change a Study's Result" by Hannes Delbeke.
+Code, stage labels and results for the paper "Same Nights, Different Scorer: How Much the Person Scoring Sleep Can Change a Study's Result, and How to Repair It" by Hannes Delbeke.
 
 Most numbers in a sleep study are counted from labels that a trained person gave to 30-second pieces of the night. This project measures what happens to a study's conclusion when another person labels the same nights. It uses public data only.
+
+## Repair your own study
+
+If two people scored different groups, let the first person also score about 20 random nights of the second group, then run:
+
+```
+python scripts/repair.py table.csv
+```
+
+The table has one row per night (one night per person) and the columns `group` (1 or 2), `scorer_a` and `scorer_b`, holding one sleep measure. The script subtracts the gap between the two scorers and adds its uncertainty to the test. Details are at the top of the file.
 
 ## Rebuild every number
 
@@ -12,8 +22,9 @@ You need Python 3.12. The download is under 10 MB, with no brain recordings, and
 python -m venv env && . env/bin/activate      # Windows: env\Scripts\activate
 pip install -r requirements.txt
 python scripts/get_scores.py                  # public score files, into ~/data or $SCORER_DATA
-python scripts/human_scorers.py               # all parts into results/, or name some: A B C D E F G H agreement ipa
+python scripts/human_scorers.py               # all parts into results/, or name some: A B C D E F G H I J agreement ipa
 python scripts/figures.py                     # into figures/, uses the Liberation Sans font if installed
+python survey/count.py
 ```
 
 On 2026-12-27 this ran on Linux from an empty download folder and gave the same result files and PNG figures, byte for byte.
@@ -28,9 +39,16 @@ On 2026-12-27 this ran on Linux from an empty download folder and gave the same 
 | `F.csv` | the three scoring programs |
 | `G.csv`, `G_scorers.csv` | the eleven scorers of the ageing nights |
 | `H.csv` | whether an effect itself changed under the programs |
+| `J.csv`, `J_unequal.csv` | Table IV, the repair with shared nights from group 2, section III-F |
+| `I.csv`, `I_shingles.csv` | the first version of the repair, and the rescored nights the shingles study would need |
+| `K.csv` | Table V, counted from `survey/sample.csv` |
 | `agreement.csv` | kappa, and the one-piece shift in Wearanize+ |
 
 [analysis_plan.md](analysis_plan.md) holds the rules and every later change, with dates.
+
+## Reporting survey in `survey/`
+
+`sample.csv` lists the 165 papers in the order they were drawn, whether each was eligible, what it reports, and the sentence behind that. An AI read them, and no second reader checked it. `fetch.py` made the draw. The database keeps growing, so a new draw will differ.
 
 ## Stage labels in `data/`
 
@@ -60,4 +78,4 @@ The programs are YASA 0.8.1 (BSD-3), U-Sleep through NIDRA 0.2.4 (MIT) and GSSC 
 
 ## How this was made
 
-Analysis code was written with an AI coding assistant (Claude Code, Anthropic) under the author's direction. A separate AI reviewer recalculated the main numbers from the raw score files with its own code. No person has independently checked the analysis yet, so if you find a mistake, please open an issue.
+Analysis code was written with an AI coding assistant (Claude Code, Anthropic) under the author's direction, and the AI read the papers of the survey. A separate AI reviewer recalculated the main numbers from the raw score files with its own code. No person has independently checked the analysis yet, so if you find a mistake, please open an issue.

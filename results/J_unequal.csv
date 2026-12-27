@@ -1,0 +1,25 @@
+dataset,measure,no_repair,shared_from_both,shared_from_both_worst,shared_from_group_2
+Dreem healthy,tst,11.477,4.2228,8.7244,0
+Dreem healthy,waso,10.871,5.0894,11.274,0
+Dreem healthy,n1,9.2622,5.2369,12.942,0
+Dreem healthy,n2,20.698,7.2269,13.431,0
+Dreem healthy,n3,16.922,4.5311,10.766,0
+Dreem healthy,rem,11.608,4.6747,8.6875,0
+Dreem healthy,efficiency,2.234,0.88985,1.8358,0
+Dreem healthy,latency,3.0862,2.0731,4.8397,0
+Dreem apnea,tst,11.741,7.3856,13.639,0
+Dreem apnea,waso,8.8657,5.4729,11.461,0
+Dreem apnea,n1,19.65,3.5354,6.6657,0
+Dreem apnea,n2,20.441,7.2375,14.264,0
+Dreem apnea,n3,20.541,3.048,6.9031,0
+Dreem apnea,rem,4.989,1.7535,3.4808,0
+Dreem apnea,efficiency,2.4492,1.5434,2.7603,0
+Dreem apnea,latency,4.2479,2.7838,5.9577,0
+Wearanize+,tst,36.557,13.266,13.266,0
+Wearanize+,waso,28.281,10.99,10.99,0
+Wearanize+,n1,8.401,2.3802,2.3802,0
+Wearanize+,n2,15.859,10.974,10.974,0
+Wearanize+,n3,13.75,0.78125,0.78125,0
+Wearanize+,rem,15.349,0.69271,0.69271,0
+Wearanize+,efficiency,7.6283,2.287,2.287,0
+Wearanize+,latency,6.9635,1.7865,1.7865,0
