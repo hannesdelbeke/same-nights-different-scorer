@@ -1,0 +1,65 @@
+.gitignore
+  s_fdfa6911517423::t_14ac0448f1f203 1-4
+CITATION.cff
+  s_fdfa6911517423::t_6cee3f1c731976 1-10
+LICENSE
+  s_fdfa6911517423::t_d9599c7212a766 1-21
+README.md
+  s_fdfa6911517423::t_25187ffa94eedc 1-63
+analysis_plan.md
+  s_fdfa6911517423::t_1a969a9af14667 1-87
+requirements.txt
+  s_fdfa6911517423::t_3f356e6378ef4a 1-7
+rescoring/requirements.txt
+  s_fdfa6911517423::t_820c26096c1245 1-16
+rescoring/score.py
+  s_fdfa6911517423::t_b8227383613f3d 1-229
+rescoring/scorers.py
+  s_fdfa6911517423::t_026763092c2608 1-106
+results/A.csv
+  s_fdfa6911517423::t_f2416507704f8b 1-41
+results/B.csv
+  s_fdfa6911517423::t_210ec128a19782 1-73
+results/C.csv
+  s_fdfa6911517423::t_626dec68594e70 1-9
+results/C_all_25.csv
+  s_fdfa6911517423::t_ff0cb119870673 1-201
+results/D.csv
+  s_fdfa6911517423::t_9261b8c8d20831 1-32
+results/E.csv
+  s_fdfa6911517423::t_710879fb551a29 1-15
+results/F.csv
+  s_fdfa6911517423::t_afeac51ce37492 1-107
+results/G.csv
+  s_fdfa6911517423::t_4b4714f77f6a97 1-8
+results/G_scorers.csv
+  s_fdfa6911517423::t_a973afe9ea2a3d 1-12
+results/H.csv
+  s_fdfa6911517423::t_8c0fa7360d284f 1-10
+results/agreement.csv
+  s_fdfa6911517423::t_b45a8ec58eb998 1-22
+results/ipa.csv
+  s_fdfa6911517423::t_749b7618dc0297 1-9
+scripts/figures.py
+  s_fdfa6911517423::t_773f2a2daac86f 1-56
+scripts/get_scores.py
+  s_fdfa6911517423::t_15dbc2c9521c39 1-45
+scripts/human_scorers.py
+  s_fdfa6911517423::t_efff30a05787c2 1-437
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7ba25b7fa8c35962b4fa8f09fba537759a9e770a",
+  "prompts": {},
+  "sessions": {
+    "s_fdfa6911517423": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0bfaa450-e9e0-4ad6-bcac-d169d04677e8",
+        "model": "unknown"
+      },
+      "human_author": "Hannes Delbeke <3758308+hannesdelbeke@users.noreply.github.com>"
+    }
+  }
+}
