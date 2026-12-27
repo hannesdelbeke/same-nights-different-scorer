@@ -1,0 +1,43 @@
+README.md
+  s_fdfa6911517423::t_7cd086419eb37c 3,7-16,25,27,42-44,49-52,81
+analysis_plan.md
+  s_fdfa6911517423::t_278ad779240a33 69-87
+results/I.csv
+  s_fdfa6911517423::t_f207b1a803901f 1-25
+results/I_shingles.csv
+  s_fdfa6911517423::t_350347f82e7ab0 1-6
+results/J.csv
+  s_fdfa6911517423::t_b854274089f096 1-25
+results/J_unequal.csv
+  s_fdfa6911517423::t_74eb1139b5cf2c 1-25
+results/K.csv
+  s_fdfa6911517423::t_d3dbdb1b5f20c5 1-5
+scripts/human_scorers.py
+  s_fdfa6911517423::t_d308a14fdf359f 4,391-456,495,502
+scripts/repair.py
+  s_fdfa6911517423::t_f062aa15a30ce0 1-32
+survey/.gitignore
+  s_fdfa6911517423::t_b0e020861170ea 1-2
+survey/count.py
+  s_fdfa6911517423::t_cde5dd5dd287e0 1-12
+survey/fetch.py
+  s_fdfa6911517423::t_a3096043da2571 1-57
+survey/sample.csv
+  s_fdfa6911517423::t_cbcbec7ebe6bc7 1-166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c6e2b6af391b8c60f4c5515da4699ed1d0f03e17",
+  "prompts": {},
+  "sessions": {
+    "s_fdfa6911517423": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0bfaa450-e9e0-4ad6-bcac-d169d04677e8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Hannes Delbeke <3758308+hannesdelbeke@users.noreply.github.com>"
+    }
+  }
+}
