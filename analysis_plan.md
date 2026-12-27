@@ -107,6 +107,13 @@ Three AI reviewers attacked the draft. The one on statistics reproduced the tabl
 
 **What counts against the idea that scorers matter:** false positive rates near 5% with two scorers, no change of direction in C, tipping points beyond what real scorers show. All are reported, in the abstract too.
 
+## Added on 2026-12-27 in the evening, after AI readability reviews. Mostly about what the paper shows and advises, with one new check
+- **Step 5 of the repair advice was wrong for N1.** It said to subtract the gap below two thirds, but `L_alternatives.csv` shows that leaving out scorer B finds more real N1 differences in all six cases tested. The advice now depends on the measure, and says to choose before looking at the results.
+- **Table A2 shows seven of the eight measures** instead of three. The largest rates, wake after sleep onset (97%) and sleep efficiency (99%) in Wearanize+, were in `B.csv` but not in the paper. Time to fall asleep stays out because the Dreem recordings don't support it.
+- **Left out of the text:** how many shingles patients would need rescoring (`L_shingles.csv`). We have no evidence that this study had two scorers.
+- Real comparisons now come before the repair, and the abstract names the single Wearanize+ pair, the simulation, the 11% and the AI readers.
+- **New check, asked for by an AI reviewer:** out-of-step nights lower kappa, so the Wearanize+ kappa might be low for that reason. With each night at its best shift, kappa goes from 0.698 to 0.711 and the gap in total sleep stays at 37 minutes (`agreement.csv`). Shifts of up to 10 epochs give 0.712.
+
 ## Rules for the open studies
 
 **Finding a study.** Free download with no access request, human sleep EEG or released sleep scores, and a finding that is computed from sleep stages and can be recomputed from the released files.

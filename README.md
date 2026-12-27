@@ -14,6 +14,8 @@ python scripts/repair.py table.csv
 
 The table has one row per night (one night per person) and the columns `group` (1 or 2), `scorer_a` and `scorer_b`, holding one sleep measure. The script subtracts the gap between the two scorers and adds its uncertainty to the test. Details are at the top of the file.
 
+For N1, the lightest sleep, don't use it. In our tests, comparing only the first person's nights found more real differences. Choose the method before looking at the results.
+
 ## Rebuild every number
 
 You need Python 3.12. The download is under 15 MB, with no brain recordings, and the whole run takes a few minutes.
@@ -41,7 +43,7 @@ On 2026-12-27 this ran on Linux from an empty download folder and gave the same 
 | `J.csv`, `J_unequal.csv`, `L_alternatives.csv` | Fig. 3 (white), Table A3, the repair |
 | `L_scaling.csv` | Table I, how many nights to rescore |
 | `L.csv` | the repair when the groups really differ |
-| `L_shingles.csv` | nights needed in the shingles study |
+| `L_shingles.csv` | nights needed in the shingles study, no longer in the paper |
 | `K.csv` | Table II, counted from `survey/sample.csv` |
 | `I.csv`, `I_shingles.csv` | an earlier version of the repair, replaced by `J.csv` |
 | `agreement.csv` | kappa, one-sided disagreement, and the shift in Wearanize+ |

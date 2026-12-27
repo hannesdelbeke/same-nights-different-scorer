@@ -532,8 +532,10 @@ def agreement(S):
     for name, nights in sets.items():
         for i, j in itertools.combinations(range(len(nights[0])), 2):
             best = [max((0, -1, 1, -2, 2), key=lambda s: kappa(n[i][max(0, s):n.shape[1] + min(0, s)], n[j][max(0, -s):n.shape[1] + min(0, -s)])) for n in nights]
+            al = [(n[i][max(0, s):n.shape[1] + min(0, s)], n[j][max(0, -s):n.shape[1] + min(0, -s)]) for n, s in zip(nights, best)]
+            gap = np.mean([((x > 0) & (y >= 0)).sum() / 2 - ((y > 0) & (x >= 0)).sum() / 2 for x, y in al])
             sl = np.array([[(n[x] > 0)[(n[i] >= 0) & (n[j] >= 0)].sum() for x in (i, j)] for n in nights]); more = (sl[:, 0] > sl[:, 1]).sum()
-            rows.append({"dataset": name, "pair": f"{i+1}-{j+1}", "nights": len(nights), "kappa": kappa(np.concatenate([n[i] for n in nights]), np.concatenate([n[j] for n in nights])), "nights_best_when_shifted": sum(b != 0 for b in best), "nights_first_scored_more_sleep": more, **lean(i, j)})
+            rows.append({"dataset": name, "pair": f"{i+1}-{j+1}", "nights": len(nights), "kappa": kappa(np.concatenate([n[i] for n in nights]), np.concatenate([n[j] for n in nights])), "nights_best_when_shifted": sum(b != 0 for b in best), "kappa_when_shifted": kappa(*(np.concatenate(z) for z in zip(*al))), "sleep_gap_when_shifted": gap, "nights_first_scored_more_sleep": more, **lean(i, j)})
     return pd.DataFrame(rows)
 
 
