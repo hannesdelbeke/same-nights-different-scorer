@@ -1,0 +1,7 @@
+# Python 3.12, the versions used for the published results
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+matplotlib==3.11.2
+mne==1.13.2
+xlrd==2.0.2

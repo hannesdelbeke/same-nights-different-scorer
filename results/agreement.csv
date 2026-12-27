@@ -1,0 +1,22 @@
+dataset,pair,nights,kappa,nights_best_when_shifted,nights_first_scored_more_sleep
+Wearanize+,1-2,96,0.69807,55,96
+Dreem healthy,1-2,25,0.71337,3,9
+Dreem healthy,1-3,25,0.71983,0,19
+Dreem healthy,1-4,25,0.63264,0,12
+Dreem healthy,1-5,25,0.70047,1,9
+Dreem healthy,2-3,25,0.74123,0,21
+Dreem healthy,2-4,25,0.66799,4,13
+Dreem healthy,2-5,25,0.75498,0,15
+Dreem healthy,3-4,25,0.66893,2,11
+Dreem healthy,3-5,25,0.77474,0,6
+Dreem healthy,4-5,25,0.67661,1,12
+Dreem apnea,1-2,55,0.69037,6,9
+Dreem apnea,1-3,55,0.72532,1,34
+Dreem apnea,1-4,55,0.6383,4,8
+Dreem apnea,1-5,55,0.67904,2,8
+Dreem apnea,2-3,55,0.66536,5,44
+Dreem apnea,2-4,55,0.70129,0,30
+Dreem apnea,2-5,55,0.70023,2,34
+Dreem apnea,3-4,55,0.65409,2,7
+Dreem apnea,3-5,55,0.70934,0,13
+Dreem apnea,4-5,55,0.73461,0,32

@@ -1,0 +1,87 @@
+# Analysis plan and every later change
+
+The rules were written on 2026-12-25, before the analyses ran, and later changes are dated below. The original sits in the author's private notes, so the dates can't be verified from this repository. This copy differs only in removed private links, small wording changes that follow from that, and the last section, which was copied from the rules of the author's separate rescoring project. `reanalysis/` below means that project; the parts used here are in `rescoring/` and `data/`.
+
+Question: if a different trained person had scored a sleep study, would its conclusion be the same? Public data only.
+
+## Known before this was written
+- Total sleep per scorer in Dreem and Wearanize+, stage minutes per scorer in both, and that Dreem healthy scorer 4 is an outlier.
+- Results of the open studies under their released human scores and under three algorithms (`reanalysis/`), except the mobile lab and ageing studies.
+- Not known: any split-group result, any group comparison by scorer, any result of the scorer swap on the open studies, and everything in PSG-IPA.
+
+## Data
+- **Dreem:** DOD-H, 25 healthy nights, and DOD-O, 55 apnea nights, each scored by 5 people. Never pooled, because scorer numbers may not mean the same person in both.
+- **Wearanize+:** 96 nights, 2 scorers.
+- **PSG-IPA:** 5 nights, 12 scorers from one clinic. Descriptive only.
+- **Open studies with released human scores:** zoster, temazepam, restriction, mobile, ageing. Claims, tests and exclusions as in the last section. The nap study is left out because its claim is about who reached N2 at all, which minutes can't carry. For ageing, a night runs from lights off to 30 minutes after the last human-scored sleep epoch, because the recordings last about 20 hours. No ageing score had been read when this was set.
+
+Measures: total sleep, wake after sleep onset, N1, N2, N3, REM (minutes), sleep efficiency (%), sleep latency (minutes). Only epochs staged by every scorer of a night count. Nights under 4 hours of those are dropped.
+
+## A. How far do human scorers move a study average?
+Per dataset and measure: each scorer's mean, the mean absolute difference over all scorer pairs (typical pair), and highest minus lowest scorer (furthest pair). 95% intervals from resampling nights 10,000 times. Dreem healthy is also given without scorer 4.
+
+## B. Can two scorers create a group difference that isn't there?
+Split the nights of one dataset into two random halves. Score one half with scorer A and the other with scorer B, for every ordered pair, 500 splits each. Welch t test. The true difference is zero on average, so p < 0.05 should occur in about 5% of splits. The same with one scorer for both halves is the control. Reported per dataset and measure. Group sizes of 50 and 100 are reached by drawing nights with replacement, with separate draws per group, and labelled as projections.
+
+## C. A real comparison scored 25 ways
+Apnea against healthy nights in Dreem, for each of the 5 x 5 scorer combinations: difference, Welch p, and how many combinations reach p < 0.05. The two groups differ in more than apnea, so this shows what the scorer does to a comparison and says nothing about apnea.
+
+## D. Which open studies would change under another human scorer?
+For each draw (2,000): pick a source dataset (Dreem healthy, Dreem apnea, Wearanize+, equal chance), pick an ordered pair of its scorers, and give every night in the study the change that pair showed on a source night with a similar value: one of the 10 nearest under the first scorer. Values stay at or above zero. Then rerun the study's own test.
+- **One new scorer** for the whole study.
+- **Two scorers**, one per group or condition: the original keeps the first group, the new one scores the second. Not run for restriction and temazepam as a likely design, but reported for all.
+
+Reported per claim: the 95% range of the effect, the share of draws where the conclusion stays (difference: same direction and p < 0.05, no difference: p >= 0.05), and the share where the direction reverses. A claim is called **sensitive** when its conclusion stays in under 80% of draws, **stable** at 95% or more, **in between** otherwise. Crossing p = 0.05 alone is weak evidence, so the effect range is always given beside it. "No difference" claims are listed apart, because scoring noise makes them look stable.
+
+This is a projection from other scorers on other nights. It isn't a second human scoring of these studies.
+
+Check of the method: apply it to Dreem itself, leaving the tested dataset out as a source, and compare the predicted spread of the group mean with the real spread over the five scorers.
+
+## E. Tracker validations
+A swap of scorer moves every tracker's mean sleep bias by the same minutes on the same nights. Published total sleep biases of trackers are compared with the shifts from A. This is arithmetic on published numbers and doesn't show that those studies were scored wrongly.
+
+## Changed on 2026-12-25, after a trial run of D with 150 draws had been seen
+A, B, C and PSG-IPA ran as planned. The trial run of D was compared with real rescorings of the same nights by three algorithms, a check that wasn't planned. The spread of the changes from night to night was about right, but the swap treats two nights of one person as unrelated. In the real rescorings the changes were largely shared within a person, so the planned version makes studies with repeated nights look too fragile, by up to a factor of two.
+
+- Studies with repeated nights per person are now reported twice: **independent** changes per night, as planned, and **shared**, one change for all nights of a person. The truth should lie between. A claim is called sensitive or stable only when both agree.
+- For within-person studies only "one new scorer" is discussed, because nobody would split the nights of one person over two scorers by condition. All results stay in the file.
+- Mobile lab: sleep efficiency and latency are dropped, because lights-off times aren't released. Claims that our simpler test doesn't reproduce don't count, as in the last section.
+
+## Changed on 2026-12-25 after two independent AI reviews, before the new versions ran
+One reviewer recalculated A, B, C and PSG-IPA from the raw files and got the same numbers. Both reviews rejected the swap in D, and the trial results behind it are not reported in the paper.
+
+- **D's swap is dropped.** It mostly added noise and shrank every effect towards the average, so it called marginal findings "sensitive" whatever the scorer did. It also failed its own check on Dreem and Wearanize+. In its place: the **tipping point**, the smallest constant scorer difference between the two groups that overturns a reproduced conclusion, set beside the differences real scorers show. If one scorer does both groups, a constant habit cancels, so tipping points only matter when scorer and group are mixed up. No study is called fragile.
+- **Real rescorings** of the same studies come from the three algorithms in `reanalysis/`. They aren't human, and are reported as such.
+- **B:** the main numbers are the real group sizes. Added: the median pair, the range when each scorer is left out, and a mix of scorers over the groups (90, 75 and 50% of group 1 with one scorer). B follows from A by arithmetic and shows its consequence, it isn't separate evidence. The 50 and 100 per group projections stay in the results file only.
+- **C:** adds how many of the 25 comparisons would be significant if scorers had no habits (scorer labels shuffled within nights, 200 times).
+- **A:** adds Dreem healthy without two nights that look like failed scorings (095d6e40 by scorer 1, aa160c78 by scorer 4). Dreem latency isn't interpreted, because scorers left different stretches at the ends unscored.
+- **Ageing:** the planned window took in naps of the next day in 18 of 153 nights. A night now ends at the first 2 hours without sleep after 3 hours of sleep. For its tipping point, people older than the median form the second group.
+- **E:** the trackers are all devices in the two multi-device validations already cited in an earlier draft (Chinoy 2021, Miller 2022). They aren't a systematic sample.
+
+## Added on 2026-12-25 in the evening, after the draft was written
+- **Real rescorings** now include the mobile lab, whose program scores were finished after the first draft. Its results had been seen in `reanalysis/` before they were added here. All its claims are in `results/F.csv`.
+- **Ageing** gets the same treatment when its program scores are finished. The code was written with 41 of 153 nights scored, and only checked for matching labels, without looking at any result.
+- **Ageing, run on 2026-12-26:** all 153 nights, on the night window set above. `reanalysis/` first reported wake rising by 41.5 minutes per ten years. Its window ran to the last sleep of the whole record, so with a nap the next day the waking day in between counted as wake at night (more than 30 minutes in 49 of 153 nights). On the night alone it is 13.1. The N1 result is the same in both windows.
+- **G, exploratory, added on 2026-12-26:** the dataset page says the eighth letter of each ageing file name is its human scorer. After seeing the scorers' averages, we tested whether scorer and age are mixed up, and whether the age effects hold with the scorer held constant and within scorer C alone.
+- **H, added on 2026-12-26:** a finding that loses p < 0.05 hasn't necessarily changed. For the three claims the paper says didn't hold under the programs, the change in the effect now has a 95% interval from resampling people. It covers zero for the shingles awakenings with all three programs, and for the bus study with one. `reanalysis/` had found the same.
+- The supplement of the shingles study was read. It names "experienced sleep technicians" and doesn't say who scored which group.
+
+**What counts against the idea that scorers matter:** false positive rates near 5% with two scorers, no change of direction in C, tipping points beyond what real scorers show. All are reported, in the abstract too.
+
+## Rules for the open studies
+
+**Finding a study.** Free download with no access request, human sleep EEG or released sleep scores, and a finding that is computed from sleep stages and can be recomputed from the released files.
+
+**Reproduce first.** The claim is run with the released human scores. If direction or significance doesn't match, it doesn't count for or against.
+
+| Study | Claims tested | Test |
+|:--|:--|:--|
+| zoster (shingles) | Patients have more wake after sleep onset, less REM in minutes and as a share, lower efficiency, more awakenings, and no difference in total sleep | Linear model with age and sex |
+| mobile (bus) | Smaller share of N3 in the bus, no difference in total sleep, wake after sleep onset or the shares of N1, N2 and REM | Each person's mean over two nights per lab. Paired t test when Shapiro-Wilk on the differences gives p >= 0.05, otherwise Wilcoxon. The published study used a mixed model |
+| temazepam | Effect of the drug against placebo on each measure, direction taken from the released scores | Wilcoxon signed-rank |
+| restriction | Sleep restriction against normal sleep on each measure, direction taken from the released scores | Wilcoxon signed-rank on each person's mean difference |
+| ageing | N3, REM and efficiency fall with age, wake after sleep onset and N1 rise. Textbook effects, not one paper's conclusion | Slope on age, one mean per person |
+
+**Definitions.** Wake after sleep onset is wake between the first and last sleep epoch. Efficiency is total sleep divided by all staged epochs. Awakenings are runs of wake between the first and last sleep epoch. Tests are two-sided. There is no correction for multiple tests, and all results are reported.
+
+**Exclusions.** In zoster, people whose scores and recording differ by more than 2 epochs are left out. C3-M2 replaces C4-M1 when C4-M1 sits at the recorder's limit in over 5% of the night and C3-M2 less so.

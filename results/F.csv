@@ -1,0 +1,107 @@
+study,claim,scorer,effect,p,conclusion_stays
+zoster,more wake after sleep onset,human,34.73,0.0024172,True
+zoster,less REM,human,-18.226,0.021101,True
+zoster,lower REM share,human,-3.8907,0.039969,True
+zoster,lower sleep efficiency,human,-6.294,0.018586,True
+zoster,more awakenings,human,6.4049,0.043174,True
+zoster,no difference in total sleep,human,-20.912,0.19404,True
+zoster,more wake after sleep onset,yasa,36.979,0.034738,True
+zoster,less REM,yasa,-15.696,0.021342,True
+zoster,lower REM share,yasa,-3.1791,0.043188,True
+zoster,lower sleep efficiency,yasa,-8.0556,0.030972,True
+zoster,more awakenings,yasa,-1.1795,0.84742,False
+zoster,no difference in total sleep,yasa,-29.641,0.10588,True
+zoster,more wake after sleep onset,usleep,43.521,0.0078886,True
+zoster,less REM,usleep,-18.668,0.016636,True
+zoster,lower REM share,usleep,-4.1071,0.020712,True
+zoster,lower sleep efficiency,usleep,-8.6374,0.02044,True
+zoster,more awakenings,usleep,0.27412,0.95755,False
+zoster,no difference in total sleep,usleep,-32.698,0.081223,True
+zoster,more wake after sleep onset,gssc,37.801,0.041731,True
+zoster,less REM,gssc,-13.514,0.094217,False
+zoster,lower REM share,gssc,-3.0199,0.14361,False
+zoster,lower sleep efficiency,gssc,-6.5207,0.18106,False
+zoster,more awakenings,gssc,1.0423,0.83212,False
+zoster,no difference in total sleep,gssc,-23.659,0.30493,True
+temazepam,waso,human,-12.727,0.014836,True
+temazepam,n1,human,-9.8864,0.039197,True
+temazepam,n2,human,19.659,0.014869,True
+temazepam,n3,human,2.8409,0.98705,True
+temazepam,rem,human,1.9773,0.70887,True
+temazepam,efficiency,human,2.3947,0.05869,True
+temazepam,latency,human,-0.84091,0.6139,True
+temazepam,waso,yasa,-19.045,0.0049778,True
+temazepam,n1,yasa,-9.3636,0.0016304,True
+temazepam,n2,yasa,24.523,0.0017295,True
+temazepam,n3,yasa,2.6591,0.31401,True
+temazepam,rem,yasa,0.63636,0.9224,True
+temazepam,efficiency,yasa,3.2104,0.015583,False
+temazepam,latency,yasa,0.40909,0.91693,True
+temazepam,waso,usleep,-14.545,0.011315,True
+temazepam,n1,usleep,-4.1591,0.022757,True
+temazepam,n2,usleep,34.364,0.00042709,True
+temazepam,n3,usleep,-7.5682,0.29022,True
+temazepam,rem,usleep,-5.8636,0.13957,True
+temazepam,efficiency,usleep,2.8606,0.032894,False
+temazepam,latency,usleep,-2.4545,0.69661,True
+temazepam,waso,gssc,-15.227,0.0013804,True
+temazepam,n1,gssc,-5.9545,0.0052168,True
+temazepam,n2,gssc,20.705,0.0085412,True
+temazepam,n3,gssc,6.1136,0.11533,True
+temazepam,rem,gssc,-2.3409,0.67297,True
+temazepam,efficiency,gssc,3.1695,0.011473,False
+temazepam,latency,gssc,2.9545,0.51999,True
+mobile,less N3 share,human,-3.2097,0.022382,True
+mobile,no difference in total sleep,human,-4.4167,0.17929,True
+mobile,no difference in wake after sleep onset,human,0.65,0.36245,True
+mobile,no difference in N1 share,human,0.32476,0.62851,True
+mobile,no difference in N2 share,human,2.446,0.023565,False
+mobile,no difference in REM share,human,0.43895,0.48207,True
+mobile,less N3 share,yasa,-1.6263,0.055423,False
+mobile,no difference in total sleep,yasa,-4.15,0.48666,True
+mobile,no difference in wake after sleep onset,yasa,-24.05,0.011031,False
+mobile,no difference in N1 share,yasa,1.1937,0.10642,True
+mobile,no difference in N2 share,yasa,0.71497,0.4316,True
+mobile,no difference in REM share,yasa,-0.28232,0.59207,True
+mobile,less N3 share,usleep,0.94345,0.43993,False
+mobile,no difference in total sleep,usleep,-10.75,0.93204,True
+mobile,no difference in wake after sleep onset,usleep,-5.3667,0.45428,True
+mobile,no difference in N1 share,usleep,0.29076,0.54585,True
+mobile,no difference in N2 share,usleep,-0.66207,0.64644,True
+mobile,no difference in REM share,usleep,-0.57214,0.62529,True
+mobile,less N3 share,gssc,-0.59525,0.56411,False
+mobile,no difference in total sleep,gssc,-5.3667,0.19578,True
+mobile,no difference in wake after sleep onset,gssc,2.3167,0.34625,True
+mobile,no difference in N1 share,gssc,1.095,0.0083618,False
+mobile,no difference in N2 share,gssc,0.032169,0.9769,True
+mobile,no difference in REM share,gssc,-0.53191,0.35693,True
+ageing,N3 falls with age,human,-7.329,9.6666e-05,True
+ageing,wake after sleep onset rises with age,human,13.121,6.3377e-10,True
+ageing,REM falls with age,human,-3.7384,0.0046561,True
+ageing,sleep efficiency falls with age,human,-2.1744,3.4678e-08,True
+ageing,N1 rises with age,human,8.904,3.7107e-07,True
+ageing,N3 falls with age,yasa,-6.8672,0.0019671,True
+ageing,wake after sleep onset rises with age,yasa,11.608,6.8541e-06,True
+ageing,REM falls with age,yasa,-3.377,0.056646,False
+ageing,sleep efficiency falls with age,yasa,-1.9911,3.4313e-06,True
+ageing,N1 rises with age,yasa,0.11377,0.8931,False
+ageing,N3 falls with age,usleep,-5.9973,0.0032712,True
+ageing,wake after sleep onset rises with age,usleep,13.573,6.2694e-09,True
+ageing,REM falls with age,usleep,-4.9726,6.9395e-05,True
+ageing,sleep efficiency falls with age,usleep,-2.6924,1.1108e-09,True
+ageing,N1 rises with age,usleep,-0.074812,0.92472,False
+ageing,N3 falls with age,gssc,-4.6168,0.0063165,True
+ageing,wake after sleep onset rises with age,gssc,12.976,8.8371e-09,True
+ageing,REM falls with age,gssc,-3.3638,0.0048867,True
+ageing,sleep efficiency falls with age,gssc,-2.4355,1.4096e-08,True
+ageing,N1 rises with age,gssc,0.36886,0.47892,False
+restriction,n1,human,-7.6716,5.7369e-08,True
+restriction,n1,yasa,-7.0012,0.070503,False
+restriction,n2,human,-127.46,7.6401e-13,True
+restriction,n2,yasa,-123.13,9.9788e-13,True
+restriction,n3,human,-3.9914,0.12434,True
+restriction,n3,yasa,-12.082,0.011819,False
+restriction,rem,human,-37.132,1.0903e-12,True
+restriction,rem,yasa,-37.433,2.733e-11,True
+restriction,waso,human,-18.295,2.7315e-11,True
+restriction,waso,yasa,-18.534,4.6767e-11,True

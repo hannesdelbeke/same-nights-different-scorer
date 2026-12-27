@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this code or these stage labels, please cite this repository and the original datasets listed in the README.
+title: "Same nights, different scorer: code, stage labels and results"
+type: software
+authors:
+  - family-names: Delbeke
+    given-names: Hannes
+license: MIT
+repository-code: https://github.com/hannesdelbeke/same-nights-different-scorer
+date-released: 2026-12-27

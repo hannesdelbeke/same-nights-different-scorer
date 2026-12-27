@@ -1,0 +1,10 @@
+study,measure,scorer,change,lo,hi,effect_changed
+zoster,awakenings,yasa,-7.5844,-18.105,2.3148,False
+zoster,awakenings,usleep,-6.1308,-15.193,2.4615,False
+zoster,awakenings,gssc,-5.3626,-14.617,3.7125,False
+mobile,n3_share,yasa,1.5834,-0.64612,3.9933,False
+mobile,n3_share,usleep,4.1531,1.2176,7.2031,True
+mobile,n3_share,gssc,2.6144,0.22349,4.9625,True
+ageing,n1,yasa,-8.6971,-11.357,-6.2591,True
+ageing,n1,usleep,-8.9418,-11.867,-6.428,True
+ageing,n1,gssc,-8.5191,-11.16,-6.0934,True

@@ -1,0 +1,15 @@
+paper,device,bias_min,kind,spread,"smaller than typical pair, Dreem healthy","smaller than typical pair, Dreem apnea","smaller than typical pair, Wearanize+"
+Chinoy 2021,Actiwatch,23.9,t,7.3,False,False,True
+Chinoy 2021,Fatigue Science Readiband,13.3,t,1.6,False,False,True
+Chinoy 2021,Fitbit Alta HR,2.6,t,0.8,True,True,True
+Chinoy 2021,Garmin Fenix 5S,43.7,t,5.2,False,False,False
+Chinoy 2021,Garmin Vivosmart 3,46.8,t,7.1,False,False,False
+Chinoy 2021,EarlySense Live,13.6,t,3.3,False,False,True
+Chinoy 2021,ResMed S+,-0.3,t,-0.1,True,True,True
+Chinoy 2021,SleepScore Max,7.5,t,1.4,True,True,True
+Miller 2022,Apple Watch,39.5,sd,41.5,False,False,False
+Miller 2022,Garmin,43.8,sd,38,False,False,False
+Miller 2022,Polar,-0.8,sd,45.3,True,True,True
+Miller 2022,Oura (Gen. 2),1.5,sd,40.9,True,True,True
+Miller 2022,WHOOP 3.0,-12.2,sd,36.3,False,False,True
+Miller 2022,Somfit,-5.5,sd,44.9,True,True,True

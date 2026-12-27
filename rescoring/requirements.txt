@@ -1,0 +1,16 @@
+# Python 3.12. Only needed to score the raw recordings again (about 1.7 GB)
+--extra-index-url https://download.pytorch.org/whl/cpu
+yasa==0.8.1
+nidra==0.2.4
+gssc==0.0.9
+torch==2.16.0
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+mne==1.13.2
+onnxruntime==1.32.0
+lightgbm==4.7.0
+scikit-learn==1.10.0
+huggingface-hub==2.8.0
+xlrd==2.0.2
+openpyxl==3.1.5

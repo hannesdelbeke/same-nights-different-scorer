@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+"""Would a sleep study reach the same conclusion if another trained person had scored it?
+
+python human_scorers.py [A B C D E F G H agreement ipa] default: all, writes results/*.csv and prints a summary
+Rules: "analysis_plan.md". Needs only score files, no EEG (get_scores.py fetches them).
+"""
+import itertools
+import json
+import os
+import sys
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+warnings.filterwarnings("ignore")
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "results"
+DATA = Path(os.environ.get("SCORER_DATA", "~/data")).expanduser()
+STAGES = Path(os.environ.get("STAGES", HERE.parent / "data"))
+SEED, BOOT, SPLITS, MIN_EPOCHS = 20261225, 10000, 1000, 480
+M = ["tst", "waso", "n1", "n2", "n3", "rem", "efficiency", "latency", "awakenings", "n1_share", "n2_share", "n3_share", "rem_share"]
+MAIN = M[:8]
+PCT = {"efficiency", "n1_share", "n2_share", "n3_share", "rem_share"}
+
+
+def measures(st):
+    st = np.asarray(st); s = np.flatnonzero(st > 0)
+    if not len(s):
+        return [np.nan] * len(M)
+    wake = st[s[0]:s[-1] + 1] == 0
+    t = (st > 0).sum() / 2
+    n = [(st == i).sum() / 2 for i in (1, 2, 3, 4)]
+    return [t, wake.sum() / 2, *n, 200 * t / (st >= 0).sum(), (st[:s[0]] >= 0).sum() / 2,
+            float((np.diff(np.r_[0, wake.astype(int)]) == 1).sum()), *(100 * x / t for x in n)]
+
+
+def cube(nights):
+    """nights: list of scorers x epochs arrays -> nights x scorers x measures, on epochs every scorer staged."""
+    out = []
+    for m in nights:
+        m = m[:, (m >= 0).all(0)]
+        if m.shape[1] >= MIN_EPOCHS:
+            out.append([measures(r) for r in m])
+    return np.array(out, float)
+
+
+def dreem(which):
+    dirs = sorted((DATA / f"dreem-scores/scorers/{which}").iterdir())
+    rows = [[json.load(open(d / f.name)) for d in dirs] for f in sorted(dirs[0].glob("*.json"))]
+    return cube([np.array(r) for r in rows if len({len(x) for x in r}) == 1])
+
+
+def wearanize():
+    d = json.load(open(DATA / "wearanize/Manual_sleep_scores_2_sets.json")); out = []
+    code = lambda x: np.array([{0: 0, 1: 1, 2: 2, 3: 3, 4: 4}.get(int(v), -1) if v is not None and v == v else -1 for v in x])
+    for v in d.values():
+        a, b = v.get("ManualScores_1"), v.get("ManualScores_2")
+        if a and b and len(a) == len(b):
+            out.append(np.array([code(a), code(b)]))
+    return cube(out)
+
+
+ODD = [0, 0]      # filled below: Dreem healthy nights 095d6e40 (scorer 1) and aa160c78 (scorer 4), found by the review
+SETS = {"Dreem healthy": lambda: dreem("dodh"), "Dreem apnea": lambda: dreem("dodo"), "Wearanize+": wearanize}
+
+
+def part_a(S):
+    rows = []
+    S = {**S, "Dreem healthy without two odd nights": np.delete(S["Dreem healthy"], ODD, 0)}; S["Dreem healthy without scorer 4"] = S["Dreem healthy"][:, [0, 1, 2, 4]]
+    rng = np.random.default_rng(SEED)
+    for name, c in S.items():
+        n, k, _ = c.shape
+        i = rng.integers(0, n, (BOOT, n)); boot = np.array([c[j].mean(0) for j in i])       # draws x scorers x measures
+        pairs = list(itertools.combinations(range(k), 2))
+        a, b = map(list, zip(*pairs))
+        for q, m in enumerate(MAIN):
+            mean = c[:, :, q].mean(0); typ = abs(mean[a] - mean[b]).mean()
+            bb = boot[:, :, q]; far = np.ptp(bb, axis=1); night = abs(c[:, a, q] - c[:, b, q])
+            rows.append({"dataset": name, "nights": n, "measure": m, **{f"scorer_{s+1}": mean[s] for s in range(k)},
+                         "typical": typ, "typical_lo": np.percentile(abs(bb[:, a] - bb[:, b]).mean(1), 2.5), "typical_hi": np.percentile(abs(bb[:, a] - bb[:, b]).mean(1), 97.5),
+                         "furthest": np.ptp(mean), "furthest_lo": np.percentile(far, 2.5), "furthest_hi": np.percentile(far, 97.5),
+                         "typical_median_pair": np.median(abs(mean[a] - mean[b])), "one_night_median": np.median(night)})
+    return pd.DataFrame(rows)
+
+
+def welch(x, y):
+    """x, y: splits x people"""
+    vx, vy = x.var(1, ddof=1) / x.shape[1], y.var(1, ddof=1) / y.shape[1]
+    t = (x.mean(1) - y.mean(1)) / np.sqrt(vx + vy)
+    df = (vx + vy) ** 2 / (vx ** 2 / (x.shape[1] - 1) + vy ** 2 / (y.shape[1] - 1))
+    return 2 * stats.t.sf(abs(t), df)
+
+
+def false_rate(c, a, b, q, rng, n1, n2, mix=1.0, replace=False):
+    """Share of random splits of one group with p < 0.05. Group 1 has a share mix scored by a and the rest by b, group 2 the reverse."""
+    n = len(c)
+    order = rng.integers(0, n, (SPLITS, n1 + n2)) if replace else rng.permuted(np.tile(np.arange(n), (SPLITS, 1)), axis=1)
+    g1, g2 = order[:, :n1], order[:, n1:n1 + n2]
+    k1, k2 = round(mix * n1), round(mix * n2)
+    x = np.c_[c[g1[:, :k1], a, q], c[g1[:, k1:], b, q]]; y = np.c_[c[g2[:, :k2], b, q], c[g2[:, k2:], a, q]]
+    return float((welch(x, y) < 0.05).mean())
+
+
+def part_b(S):
+    rows = []; rng = np.random.default_rng(SEED)
+    for name, c in S.items():
+        n, k, _ = c.shape; pairs = list(itertools.combinations(range(k), 2))
+        for size in (None, 50, 100):
+            n1, n2 = (n // 2, n - n // 2) if size is None else (size, size)
+            for q, m in enumerate(MAIN):
+                f = lambda a, b, mix=1.0: false_rate(c, a, b, q, rng, n1, n2, mix, size is not None)
+                rate = {(a, b): (f(a, b) + f(b, a)) / 2 for a, b in pairs}; v = np.array(list(rate.values()))
+                loo = [np.mean([x for p, x in rate.items() if s not in p]) for s in range(k)] if k > 2 else [np.nan]
+                rows.append({"dataset": name, "group_1": n1, "group_2": n2, "projected": size is not None, "measure": m, "same_scorer": np.mean([f(a, a) for a in range(k)]),
+                             "two_scorers": v.mean(), "median_pair": np.median(v), "worst_pair": v.max(), "without_one_scorer_lo": min(loo), "without_one_scorer_hi": max(loo),
+                             "pairs_over_10pct": f"{(v > 0.10).sum()} of {len(v)}", **({f"mix_{int(x*100)}": np.mean([f(a, b, x) for a, b in pairs]) for x in (0.9, 0.75, 0.5)} if size is None else {})})
+    return pd.DataFrame(rows)
+
+
+def part_c(S):
+    h, o = S["Dreem healthy"], S["Dreem apnea"]; rows = []
+    for q, m in enumerate(MAIN):
+        for a, b in itertools.product(range(5), repeat=2):
+            x, y = o[:, b, q], h[:, a, q]
+            rows.append({"measure": m, "healthy_scorer": a + 1, "apnea_scorer": b + 1, "difference": x.mean() - y.mean(), "p": stats.ttest_ind(x, y, equal_var=False)[1]})
+    r = pd.DataFrame(rows); rng = np.random.default_rng(SEED)
+    def count(x, y, q):
+        z = [(x[:, b, q].mean() - y[:, a, q].mean(), stats.ttest_ind(x[:, b, q], y[:, a, q], equal_var=False)[1]) for a, b in itertools.product(range(5), repeat=2)]
+        return sum(p < 0.05 and d > 0 for d, p in z), sum(p < 0.05 and d < 0 for d, p in z)
+    out = []
+    for q, m in enumerate(MAIN):                                                       # what would the counts be if scorers had no habits?
+        up, down = count(o, h, q); null = []
+        for _ in range(200):
+            null.append(sum(count(np.take_along_axis(o, rng.permuted(np.tile(np.arange(5), (len(o), 1)), axis=1)[:, :, None], 1),
+                                  np.take_along_axis(h, rng.permuted(np.tile(np.arange(5), (len(h), 1)), axis=1)[:, :, None], 1), q)))
+        d = r[r.measure == m].difference
+        out.append({"measure": m, "lowest": d.min(), "highest": d.max(), "significant_higher": up, "significant_lower": down, "of": 25,
+                    "without_habits_lo": np.percentile(null, 2.5), "without_habits_hi": np.percentile(null, 97.5)})
+    r.to_csv(OUT / "C_all_25.csv", index=False, float_format="%.5g")
+    return pd.DataFrame(out)
+
+
+# ---------- D: open studies with released human scores ----------
+SCORER = "human"          # part F swaps this for an algorithm
+
+
+def human_table(study):
+    d = pd.read_csv(STAGES / f"stages_{study}.csv.gz"); d["human_only"] = d.human; d["human"] = d[SCORER]
+    ok = d.human_only >= 0
+    return d, {r: measures(x.human[ok[x.index]].to_numpy()) for r, x in d.groupby("record")}
+
+
+def frame(t):
+    return pd.DataFrame(t, index=M).T
+
+
+def zoster():
+    d, t = human_table("zoster"); off = d.groupby("record").scored_minus_recorded.first()
+    m = frame(t).drop(off[off.abs() > 2].index)
+    p = pd.read_csv(DATA / "reanalysis/zoster/participants.tsv", sep="\t").set_index("participant_id").loc[m.index]
+    second = (p.group == "ZAN").to_numpy()
+    X = np.c_[np.ones(len(p)), second, p.age, p.sex == "M"].astype(float); XI = np.linalg.pinv(X); v = np.linalg.inv(X.T @ X)[1, 1]
+
+    def test(y):
+        b = XI @ y; r = y - X @ b; df = len(y) - 4
+        return b[1], 2 * stats.t.sf(abs(b[1] / np.sqrt(r @ r / df * v)), df)
+    cl = [("waso", 1, "more wake after sleep onset"), ("rem", -1, "less REM"), ("rem_share", -1, "lower REM share"), ("efficiency", -1, "lower sleep efficiency"),
+          ("awakenings", 1, "more awakenings"), ("tst", 0, "no difference in total sleep")]
+    return m, second, test, cl, "between"
+
+
+def paired(who, second, how):
+    ids = sorted(set(who)); A = np.array([[(w == i) & (second == s) for w, s_ in ((who, 0),)][0] for i in ids for s in (False, True)], float)
+    A /= A.sum(1, keepdims=True); W = A[1::2] - A[::2]                                # person x night weights
+
+    def test(y):
+        d = W @ y
+        if how == "shapiro":
+            return d.mean(), stats.ttest_1samp(d, 0)[1] if stats.shapiro(d)[1] >= 0.05 else stats.wilcoxon(d)[1]
+        return d.mean(), stats.wilcoxon(d)[1] if np.any(d) else 1.0
+    return test
+
+
+def signs(m, test, names):
+    """Effect tests have no published direction: take it from the released human scores, as in the reanalysis plan."""
+    out = []
+    for k in names:
+        e, p = test(m[k].to_numpy(float)); out.append((k, int(np.sign(e)) if p < 0.05 else 0, k))
+    return out
+
+
+def temazepam():
+    s = pd.read_excel(DATA / "reanalysis/temazepam/ST-subjects.xls", header=None, skiprows=2); info = {}
+    for _, r in s.iterrows():
+        for night, t, drug in ((r[3], r[4], False), (r[5], r[6], True)):
+            info[f"ST7{int(r[0]):02d}{int(night)}J0"] = (int(r[0]), drug, t.hour * 60 + t.minute)
+    d, t = human_table("temazepam"); m = frame(t)
+    for rec, x in d.groupby("record"):                                                 # latency from lights off
+        m.loc[rec, "latency"] = np.flatnonzero(x.human.to_numpy() > 0)[0] / 2 - ((info[rec][2] - x.clock_min.iloc[0] + 720) % 1440 - 720)
+    who, second = np.array([info[r][0] for r in m.index]), np.array([info[r][1] for r in m.index])
+    test = paired(who, second, "wilcoxon")
+    return m, second, test, signs(m, test, [k for k in MAIN if k != "tst"]), "within"
+
+
+def mobile():
+    _, t = human_table("mobile"); m = frame(t); assert len(m) == 60, "mobile needs all 60 nights"
+    who, second = np.array([r[:6] for r in m.index]), np.array(["MSL" in r for r in m.index])
+    cl = [("n3_share", -1, "less N3 share"), ("tst", 0, "no difference in total sleep"), ("waso", 0, "no difference in wake after sleep onset"), ("n1_share", 0, "no difference in N1 share"),
+          ("n2_share", 0, "no difference in N2 share"), ("rem_share", 0, "no difference in REM share")]     # efficiency and latency need lights off, which isn't released
+    return m, second, paired(who, second, "shapiro"), cl, "within"
+
+
+def restriction():
+    d = pd.read_csv(DATA / "reanalysis/restriction/scores.csv"); d = d[(d["ana1.valid"] == 1) & d.condition.isin([1, 2])]
+    col = {"n1": "stage1", "n2": "stage2", "n3": "stage3", "rem": "stageR", "waso": "WASO", "efficiency": "sleepEfficiency", "latency": "sleepLatency"}
+    m = pd.DataFrame({k: d[f"{v}_manu"].to_numpy(float) for k, v in col.items()}); ok = m.notna().all(axis=1).to_numpy()
+    d, m = d[ok], m[ok].reset_index(drop=True)
+    both = d.groupby("subID").condition.transform("nunique").to_numpy() == 2; d, m = d[both], m[both].reset_index(drop=True)
+    second = (d.condition == 2).to_numpy(); test = paired(d.subID.to_numpy(), second, "wilcoxon")
+    return m, second, test, signs(m, test, list(col)), "within"
+
+
+def night_end(st, gap=240, after=360):
+    """Cut 30 minutes after the last sleep epoch of the night. The night ends at the first 2 h without sleep once 3 h were slept,
+    because these recordings last about 20 hours and hold naps of the next day."""
+    s = np.flatnonzero(st > 0); far = np.flatnonzero((np.diff(s) > gap) & (np.arange(1, len(s)) >= after))
+    return st[:(s[far[0]] if len(far) else s[-1]) + 61]
+
+
+def ageing():
+    import mne
+    f = DATA / "sleep-cassette-hypnograms"
+    s = pd.read_excel(f / "SC-subjects.xls"); s.columns = ["who", "night", "age", "female", "lights"]
+    t, who, age = {}, {}, {}
+    code = {"W": 0, "1": 1, "2": 2, "3": 3, "4": 3, "R": 4}
+    if SCORER != "human":
+        other = {k[:7]: x.sort_values("epoch")[SCORER].to_numpy() for k, x in pd.read_csv(STAGES / "stages_ageing.csv.gz").groupby("record")}
+    for _, r in s.iterrows():
+        h = sorted(f.glob(f"SC4{int(r.who):02d}{int(r.night)}*-Hypnogram.edf"))
+        if not h:
+            print("ageing: no file for", int(r.who), int(r.night)); continue
+        start = open(h[0], "rb").read(184)[176:184].decode().split("."); a = mne.read_annotations(h[0])
+        st = np.full(int(max(a.onset + a.duration) // 30), -1)
+        for o, du, x in zip(a.onset, a.duration, a.description):
+            st[int(o // 30):int((o + du) // 30)] = code.get(x.split()[-1], -1)
+        off = int(round(((r.lights.hour * 60 + r.lights.minute - int(start[0]) * 60 - int(start[1])) % 1440) * 2))
+        st = night_end(st[off:]); keep = st >= 0
+        if SCORER != "human":                                                          # same pieces, labels of a program
+            st = np.r_[other[h[0].name[:7]][off:], np.full(100, -1)][:len(keep)]; assert (st[keep] >= 0).all(), h[0].name      # two signals end before the unscored tail
+        t[h[0].name[:7]] = measures(st[keep]); who[h[0].name[:7]] = int(r.who); age[h[0].name[:7]] = float(r.age)
+    m = frame(t); who = np.array([who[r] for r in m.index]); age = np.array([age[r] for r in m.index])
+    ids = sorted(set(who)); W = np.array([who == i for i in ids], float); W /= W.sum(1, keepdims=True); ap = W @ age
+
+    def test(y):
+        r = stats.linregress(ap, W @ y)
+        return 10 * r.slope, r.pvalue
+    cl = [("n3", -1, "N3 falls with age"), ("waso", 1, "wake after sleep onset rises with age"), ("rem", -1, "REM falls with age"), ("efficiency", -1, "sleep efficiency falls with age"), ("n1", 1, "N1 rises with age")]
+    return m, age > np.median(ap), test, cl, "between"
+
+
+STUDIES = {"zoster": zoster, "ageing": ageing, "mobile": mobile, "temazepam": temazepam, "restriction": restriction}
+
+
+def verdict(sign, e, p):
+    return bool(p >= 0.05) if sign == 0 else bool(np.sign(e) == sign and p < 0.05)
+
+
+def tipping(v, second, test, sign, q, step=0.25, top=120):
+    """Smallest constant shift of the second group, in each direction, that overturns the conclusion (nan: none up to top)."""
+    out = []
+    for way in (-1, 1):
+        out.append(next((d for d in np.arange(step, top + step, step) if not verdict(sign, *test(v + way * d * second))), np.nan))
+    return out
+
+
+def gaps(S, q):
+    """Mean difference between two scorers of the same nights, one value per unordered pair, per dataset."""
+    return {k: np.array([abs((c[:, a, q] - c[:, b, q]).mean()) for a, b in itertools.combinations(range(c.shape[1]), 2)]) for k, c in S.items()}
+
+
+def part_d(S):
+    rows = []
+    for name, load in STUDIES.items():
+        m, second, test, claims, design = load()
+        for k, sign, nm in claims:
+            q, v = M.index(k), m[k].to_numpy(float); e, p = test(v)
+            r = {"study": name, "design": design, "nights": len(v), "claim": nm, "measure": k, "kind": "difference" if sign else "no difference", "effect": e, "p": p, "reproduced": verdict(sign, e, p)}
+            if r["reproduced"]:
+                lo, hi = tipping(v, second, test, sign, q); t = np.nanmin([lo, hi, np.inf])
+                r |= {"tips_down": lo, "tips_up": hi, "tipping": t}
+                for d, g in gaps(S, q).items():
+                    r[f"pairs_beyond, {d}"] = f"{(g >= t).sum()} of {len(g)}"
+            rows.append(r)
+    return pd.DataFrame(rows)
+
+
+TRACKERS = [  # published mean total sleep bias, SD of the bias or t value, people or nights. Chinoy 2021 table 1, Miller 2022 table of biases
+    ("Chinoy 2021", "Actiwatch", 23.9, "t", 7.3), ("Chinoy 2021", "Fatigue Science Readiband", 13.3, "t", 1.6), ("Chinoy 2021", "Fitbit Alta HR", 2.6, "t", 0.8),
+    ("Chinoy 2021", "Garmin Fenix 5S", 43.7, "t", 5.2), ("Chinoy 2021", "Garmin Vivosmart 3", 46.8, "t", 7.1), ("Chinoy 2021", "EarlySense Live", 13.6, "t", 3.3),
+    ("Chinoy 2021", "ResMed S+", -0.3, "t", -0.1), ("Chinoy 2021", "SleepScore Max", 7.5, "t", 1.4),
+    ("Miller 2022", "Apple Watch", 39.5, "sd", 41.5), ("Miller 2022", "Garmin", 43.8, "sd", 38.0), ("Miller 2022", "Polar", -0.8, "sd", 45.3),
+    ("Miller 2022", "Oura (Gen. 2)", 1.5, "sd", 40.9), ("Miller 2022", "WHOOP 3.0", -12.2, "sd", 36.3), ("Miller 2022", "Somfit", -5.5, "sd", 44.9)]
+
+
+def part_e(S):
+    g = gaps(S, 0); r = pd.DataFrame(TRACKERS, columns=["paper", "device", "bias_min", "kind", "spread"])
+    for k, v in g.items():
+        r[f"smaller than typical pair, {k}"] = r.bias_min.abs() < v.mean()
+    return r
+
+
+def part_f(S):
+    """Real rescorings by three algorithms (rescoring/score.py), same test, same epochs. Claims are fixed with the human scores first."""
+    global SCORER
+    rows = []
+    for name in ("zoster", "temazepam", "mobile", "ageing"):
+        SCORER = "human"; claims = STUDIES[name]()[3]
+        for SCORER in ("human", "yasa", "usleep", "gssc"):
+            m, _, test, _, _ = STUDIES[name]()
+            for k, sign, nm in claims:
+                e, p = test(m[k].to_numpy(float)); rows.append({"study": name, "claim": nm, "scorer": SCORER, "effect": e, "p": p, "conclusion_stays": verdict(sign, e, p)})
+    SCORER = "human"
+    d = pd.read_csv(DATA / "reanalysis/restriction/scores.csv"); d = d[(d["ana1.valid"] == 1) & d.condition.isin([1, 2])]
+    for k, v in {"n1": "stage1", "n2": "stage2", "n3": "stage3", "rem": "stageR", "waso": "WASO"}.items():
+        for s, end in (("human", "manu"), ("yasa", "pred")):
+            x = d.groupby(["subID", "condition"])[f"{v}_{end}"].mean().unstack().dropna(); x = x[2] - x[1]; e, p = x.mean(), stats.wilcoxon(x)[1]
+            if s == "human":
+                sign = int(np.sign(e)) if p < 0.05 else 0
+            rows.append({"study": "restriction", "claim": k, "scorer": s, "effect": e, "p": p, "conclusion_stays": verdict(sign, e, p)})
+    return pd.DataFrame(rows)
+
+
+def part_g(S):
+    """Ageing nights: the eighth letter of a file name is its human scorer. Did the scorer change with age, and does that carry the age effects?
+    Exploratory, added on 2026-12-26. Writes G_scorers.csv (one row per scorer) and returns the slopes."""
+    global SCORER
+    f = DATA / "sleep-cassette-hypnograms"; T = {}
+    for SCORER in ("yasa", "usleep", "gssc", "human"):
+        T[SCORER] = ageing()[0]
+    m = T["human"]; keys = ["tst", "waso", "n1", "n2", "n3", "rem"]
+    gap = m[keys] - (T["yasa"][keys] + T["usleep"][keys] + T["gssc"][keys]) / 3           # human minus the mean of three programs, same night
+    s = pd.read_excel(f / "SC-subjects.xls"); s.columns = ["who", "night", "age", "female", "lights"]
+    by = {f"SC4{int(r.who):02d}{int(r.night)}": float(r.age) for _, r in s.iterrows()}; name = {g.name[:7]: g.name[7] for g in f.glob("SC4*-Hypnogram.edf")}
+    sc, age, who = (np.array([g(i) for i in m.index]) for g in (lambda i: name[i], lambda i: by[i[:6]], lambda i: i[:5]))
+    pd.DataFrame([{"scorer": x, "nights": (sc == x).sum(), "people": len(set(who[sc == x])), "mean_age": age[sc == x].mean(), **{k: m[k][sc == x].mean() for k in keys},
+                   **{f"{k}_minus_programs": gap[k][sc == x].mean() for k in keys}} for x in sorted(set(sc))]).to_csv(OUT / "G_scorers.csv", index=False, float_format="%.5g")
+
+    def fit(y, X):                                                                      # least squares, errors clustered by person
+        X = np.c_[np.ones(len(y)), X]; B = np.linalg.pinv(X.T @ X); b = B @ X.T @ y; r = y - X @ b
+        u = np.array([X[who == w].T @ r[who == w] for w in sorted(set(who))]); return b[1], np.sqrt((B @ u.T @ u @ B)[1, 1])
+    D = np.array([sc == x for x in sorted(set(sc))[1:]], float).T; a = age[:, None] / 10
+    big = [x for x in sorted(set(sc)) if (sc == x).sum() >= 9]; one = np.unique(who, return_index=True)[1]; keep = one[np.isin(sc[one], big)]
+    kw = lambda v: stats.kruskal(*[v[keep][sc[keep] == x] for x in big])[1]              # one night per person, scorers with at least 9 nights
+    c = sc == "C"; rows = [{"measure": "age", "scorers_differ_p": kw(age)}]
+    for k in keys:
+        y = m[k].to_numpy(float); (b, e), (b1, e1) = fit(y, a), fit(y, np.c_[a, D]); g = gap[k].to_numpy(float); rg = g - np.polyval(np.polyfit(age, g, 1), age)
+        r = stats.linregress(age[c] / 10, y[c])
+        rows.append({"measure": k, "scorers_differ_p": kw(rg), "slope": b, "slope_se": e, "slope_scorer_held": b1, "slope_scorer_held_se": e1, "slope_scorer_C_only": r.slope, "slope_scorer_C_only_se": r.stderr})
+    return pd.DataFrame(rows)
+
+
+def part_h(S):
+    """Did the effect itself change under a program? 95% interval of program minus human, resampling people (10,000 draws). A lost p < 0.05 alone doesn't show that."""
+    global SCORER
+    rows = []; rng = np.random.default_rng(SEED)
+    for study, k in (("zoster", "awakenings"), ("mobile", "n3_share"), ("ageing", "n1")):
+        T = {}
+        for SCORER in ("yasa", "usleep", "gssc", "human"):
+            m, second, *_ = STUDIES[study](); T[SCORER] = m[k].to_numpy(float)
+        if study == "zoster":
+            p = pd.read_csv(DATA / "reanalysis/zoster/participants.tsv", sep="\t").set_index("participant_id").loc[m.index]
+            X = np.c_[np.ones(len(p)), second, p.age, p.sex == "M"].astype(float); who = np.arange(len(p)); c = 1; g1, g2 = np.flatnonzero(second), np.flatnonzero(~second)
+        elif study == "mobile":
+            X = np.c_[np.ones(len(m)), second].astype(float); who = np.array([r[:6] for r in m.index]); c = 1
+        else:
+            s = pd.read_excel(DATA / "sleep-cassette-hypnograms/SC-subjects.xls"); s.columns = ["who", "night", "age", "female", "lights"]
+            by = {f"SC4{int(r.who):02d}{int(r.night)}": r.age / 10 for _, r in s.iterrows()}
+            X = np.c_[np.ones(len(m)), [by[i[:6]] for i in m.index]].astype(float); who = np.array([i[:5] for i in m.index]); c = 1
+        ids = [np.flatnonzero(who == w) for w in sorted(set(who))]
+        draws = [np.r_[rng.choice(g1, len(g1)), rng.choice(g2, len(g2))] if study == "zoster" else np.concatenate([ids[j] for j in rng.integers(0, len(ids), len(ids))]) for _ in range(BOOT)]
+        D = np.array([T[a] - T["human"] for a in ("yasa", "usleep", "gssc")]).T
+        est = np.linalg.lstsq(X, D, rcond=None)[0][c]; B = np.array([np.linalg.lstsq(X[i], D[i], rcond=None)[0][c] for i in draws])
+        for j, a in enumerate(("yasa", "usleep", "gssc")):
+            lo, hi = np.percentile(B[:, j], [2.5, 97.5]); rows.append({"study": study, "measure": k, "scorer": a, "change": est[j], "lo": lo, "hi": hi, "effect_changed": lo > 0 or hi < 0})
+    return pd.DataFrame(rows)
+
+
+def agreement(S):
+    """Cohen's kappa per pair over all pieces, and the time shift at which two scorers match best."""
+    def kappa(a, b):
+        k = (a >= 0) & (b >= 0); a, b = a[k], b[k]; po = (a == b).mean(); pe = sum((a == s).mean() * (b == s).mean() for s in range(5)); return (po - pe) / (1 - pe)
+    d = json.load(open(DATA / "wearanize/Manual_sleep_scores_2_sets.json")).values(); num = lambda x: np.array([-1 if v is None or v != v or v not in (0, 1, 2, 3, 4) else int(v) for v in x])
+    sets = {"Wearanize+": [np.array([num(v["ManualScores_1"]), num(v["ManualScores_2"])]) for v in d if v.get("ManualScores_1") and v.get("ManualScores_2") and len(v["ManualScores_1"]) == len(v["ManualScores_2"])]}
+    for name, w in (("Dreem healthy", "dodh"), ("Dreem apnea", "dodo")):
+        dirs = sorted((DATA / "dreem-scores/scorers" / w).iterdir()); sets[name] = [np.array([json.load(open(x / f.name)) for x in dirs]) for f in sorted(dirs[0].glob("*.json"))]
+    rows = []
+    for name, nights in sets.items():
+        for i, j in itertools.combinations(range(len(nights[0])), 2):
+            best = [max((0, -1, 1, -2, 2), key=lambda s: kappa(n[i][max(0, s):n.shape[1] + min(0, s)], n[j][max(0, -s):n.shape[1] + min(0, -s)])) for n in nights]
+            sl = np.array([[(n[x] > 0)[(n[i] >= 0) & (n[j] >= 0)].sum() for x in (i, j)] for n in nights]); more = (sl[:, 0] > sl[:, 1]).sum()
+            rows.append({"dataset": name, "pair": f"{i+1}-{j+1}", "nights": len(nights), "kappa": kappa(np.concatenate([n[i] for n in nights]), np.concatenate([n[j] for n in nights])), "nights_best_when_shifted": sum(b != 0 for b in best), "nights_first_scored_more_sleep": more})
+    return pd.DataFrame(rows)
+
+
+def ipa():
+    import mne
+    rows = []; code = {"W": 0, "N1": 1, "N2": 2, "N3": 3, "R": 4, "REM": 4}; f = DATA / "psg-ipa"; nights = []
+    for n in range(1, 6):
+        one = []
+        for s in range(1, 13):
+            a = mne.read_annotations(f / f"SN{n}_SleepStages_manual_scorer{s}.edf"); st = np.full(3000, -1)
+            for o, du, x in zip(a.onset, a.duration, a.description):
+                w = x.split()[-1].upper().replace("SLEEP STAGE ", "")
+                if w in code:
+                    st[int(round(o / 30)):int(round((o + du) / 30))] = code[w]
+            one.append(st)
+        nights.append(np.array(one))
+    c = cube(nights)
+    for q, m in enumerate(MAIN):
+        mean = c[:, :, q].mean(0)
+        rows.append({"measure": m, "nights": len(c), "typical": np.mean([abs(a - b) for a, b in itertools.combinations(mean, 2)]), "furthest": np.ptp(mean), "lowest": mean.min(), "highest": mean.max()})
+    return pd.DataFrame(rows)
+
+
+if __name__ == "__main__":
+    want = sys.argv[1:] or ["A", "B", "C", "D", "E", "F", "G", "H", "agreement", "ipa"]
+    OUT.mkdir(exist_ok=True); S = {k: f() for k, f in SETS.items()}
+    names = [f.stem[:8] for f in sorted((DATA / "dreem-scores/scorers/dodh/scorer_1").glob("*.json"))]
+    assert len(names) == len(S["Dreem healthy"]); ODD[:] = [names.index("095d6e40"), names.index("aa160c78")]
+    print({k: v.shape for k, v in S.items()})
+    pd.set_option("display.width", 250, "display.max_columns", 40, "display.max_rows", 500)
+    for w in want:
+        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "agreement": agreement}[w](S)
+        r.to_csv(OUT / f"{w}.csv", index=False, float_format="%.5g"); print(f"\n== {w}\n", r.round(3).to_string(index=False))
