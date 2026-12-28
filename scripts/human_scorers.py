@@ -764,6 +764,21 @@ def part_u(S):
     return pd.DataFrame(need)
 
 
+def part_v(S):
+    """Healthy people against published normal values (Boulos 2019, table 2, shares of total sleep), once per scorer. The design many patient studies use."""
+    norm = {"18-34": {"n1_share": (6.0, 5.3, 6.7), "n2_share": (51.3, 49.6, 52.9), "n3_share": (21.4, 20.0, 22.8), "rem_share": (19.8, 18.8, 20.8)},
+            "35-49": {"n1_share": (8.0, 6.9, 9.2), "n2_share": (52.2, 50.6, 53.8), "n3_share": (20.4, 18.5, 22.2), "rem_share": (19.3, 18.2, 20.3)}}
+    rows = []
+    for name, ages in (("Dreem healthy", ("18-34", "35-49")), ("Wearanize+", ("18-34",))):
+        c = S[name]
+        for age in ages:
+            for m, (mid, lo, hi) in norm[age].items():
+                for k in range(c.shape[1]):
+                    x = 100 * c[:, k, MAIN.index(m[:-6])] / c[:, k, MAIN.index("tst")]; se = np.hypot(x.std(ddof=1) / np.sqrt(len(x)), (hi - lo) / 3.92)
+                    rows.append({"dataset": name, "ages": age, "measure": m, "normal": mid, "scorer": k + 1, "average": x.mean(), "difference": x.mean() - mid, "p": 2 * stats.t.sf(abs(x.mean() - mid) / se, len(x) - 1)})
+    return pd.DataFrame(rows)
+
+
 def agreement(S):
     """Cohen's kappa per pair over all pieces, and the time shift at which two scorers match best."""
     def kappa(a, b):
@@ -813,12 +828,12 @@ def ipa():
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["A", "B", "C", "D", "F", "G", "H", "J", "L", "M", "agreement", "ipa", "N", "O", "P", "Q", "R", "U"]   # E, I and S are no longer behind the paper, run them by name
+    want = sys.argv[1:] or ["A", "B", "C", "D", "F", "G", "H", "J", "L", "M", "agreement", "ipa", "N", "O", "P", "Q", "R", "U", "V"]   # E, I and S are no longer behind the paper, run them by name
     OUT.mkdir(exist_ok=True); S = {k: f() for k, f in SETS.items()}
     names = [f.stem[:8] for f in sorted((DATA / "dreem-scores/scorers/dodh/scorer_1").glob("*.json"))]
     assert len(names) == len(S["Dreem healthy"]); ODD[:] = [names.index("095d6e40"), names.index("aa160c78")]
     print({k: v.shape for k, v in S.items()})
     pd.set_option("display.width", 250, "display.max_columns", 40, "display.max_rows", 500)
     for w in want:
-        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "L": part_l, "M": part_m, "N": part_n, "O": part_o, "P": part_p, "Q": part_q, "R": part_r, "S": part_s, "U": part_u, "agreement": agreement}[w](S)
+        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "L": part_l, "M": part_m, "N": part_n, "O": part_o, "P": part_p, "Q": part_q, "R": part_r, "S": part_s, "U": part_u, "V": part_v, "agreement": agreement}[w](S)
         r.to_csv(OUT / f"{w}.csv", index=False, float_format="%.5g"); print(f"\n== {w}\n", r.round(3).to_string(index=False))

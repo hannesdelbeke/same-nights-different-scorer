@@ -93,3 +93,13 @@ for a, (k, name) in zip(ax, (("n3", "Deep sleep (N3)"), ("n1", "Lightest sleep (
     for y, x in enumerate(v): a.text(x + 2.5, y, f"{x:.0f}%", va="center", fontsize=8, color=INK)
     a.set_yticks(range(3), ["Dreem healthy", "Dreem apnea", "Wearanize+"]); a.set_ylim(2.5, -0.5); a.set_xlim(0, 100); a.set_xticks([0, 50, 100], ["0%", "50%", "100%"]); a.set_title(name, loc="left", fontsize=9); a.tick_params(length=0)
 ax[1].set_xlabel("Share of random splits with a false finding (dashed line: 5%, expected by chance)"); f.tight_layout(w_pad=1); save(f, "false_findings")
+
+# 7: healthy people against published normal values, once per scorer
+v = pd.read_csv(h.OUT / "V.csv"); v = v[((v.dataset == "Dreem healthy") & (v.ages == "35-49")) | (v.dataset == "Wearanize+")]
+f, ax = plt.subplots(1, 2, figsize=(6.7, 2.1), gridspec_kw={"width_ratios": [1, 1], "wspace": 0.28})
+for a, (d, m, name, band) in zip(ax, (("Dreem healthy", "n3_share", "Deep sleep, 25 healthy adults", (18.5, 22.2)), ("Wearanize+", "n1_share", "Lightest sleep, 96 healthy adults", (5.3, 6.7)))):
+    r = v[(v.dataset == d) & (v.measure == m)]; a.axvspan(*band, color=GRID, lw=0); a.axvline(r.normal.iloc[0], color=SOFT, lw=0.9)
+    for y, (_, x) in enumerate(r.iterrows()):
+        s = x.p < 0.05; a.scatter(x.average, y, s=44, color=BLUE if s else "white", edgecolor="white" if s else INK, lw=1, zorder=3); a.text(x.average, y - 0.27, f"{x.average:.0f}%", ha="center", fontsize=7.5, color=INK)
+    a.set_yticks(range(len(r)), [f"Scorer {k}" for k in r.scorer]); a.set_ylim(len(r) - 0.5, -0.8); a.set_title(name, loc="left", fontsize=9); a.tick_params(length=0); a.set_xlabel("Share of total sleep, %")
+ax[0].set_xlim(10, 26); ax[1].set_xlim(3, 12); save(f, "against_normal_values")

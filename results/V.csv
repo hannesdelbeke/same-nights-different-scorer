@@ -1,0 +1,49 @@
+dataset,ages,measure,normal,scorer,average,difference,p
+Dreem healthy,18-34,n1_share,6,1,10.755,4.7553,0.014602
+Dreem healthy,18-34,n1_share,6,2,9.2022,3.2022,0.00058303
+Dreem healthy,18-34,n1_share,6,3,8.568,2.568,0.0077317
+Dreem healthy,18-34,n1_share,6,4,8.0673,2.0673,0.057406
+Dreem healthy,18-34,n1_share,6,5,7.0656,1.0656,0.18805
+Dreem healthy,18-34,n2_share,51.3,1,55.485,4.1854,0.041394
+Dreem healthy,18-34,n2_share,51.3,2,53.715,2.4154,0.21003
+Dreem healthy,18-34,n2_share,51.3,3,56.093,4.7932,0.044361
+Dreem healthy,18-34,n2_share,51.3,4,49.409,-1.8914,0.37744
+Dreem healthy,18-34,n2_share,51.3,5,54.249,2.9491,0.099628
+Dreem healthy,18-34,n3_share,21.4,1,15.989,-5.4106,0.004087
+Dreem healthy,18-34,n3_share,21.4,2,17.531,-3.8693,0.043793
+Dreem healthy,18-34,n3_share,21.4,3,13.154,-8.246,0.0001047
+Dreem healthy,18-34,n3_share,21.4,4,20.537,-0.86258,0.69894
+Dreem healthy,18-34,n3_share,21.4,5,15.568,-5.832,0.0015695
+Dreem healthy,18-34,rem_share,19.8,1,17.77,-2.0301,0.18214
+Dreem healthy,18-34,rem_share,19.8,2,19.552,-0.24837,0.84033
+Dreem healthy,18-34,rem_share,19.8,3,22.185,2.3847,0.12831
+Dreem healthy,18-34,rem_share,19.8,4,21.987,2.1867,0.15567
+Dreem healthy,18-34,rem_share,19.8,5,23.117,3.3173,0.017092
+Dreem healthy,35-49,n1_share,8,1,10.755,2.7553,0.15272
+Dreem healthy,35-49,n1_share,8,2,9.2022,1.2022,0.20988
+Dreem healthy,35-49,n1_share,8,3,8.568,0.56804,0.57473
+Dreem healthy,35-49,n1_share,8,4,8.0673,0.067273,0.95325
+Dreem healthy,35-49,n1_share,8,5,7.0656,-0.93443,0.31675
+Dreem healthy,35-49,n2_share,52.2,1,55.485,3.2854,0.10181
+Dreem healthy,35-49,n2_share,52.2,2,53.715,1.5154,0.42422
+Dreem healthy,35-49,n2_share,52.2,3,56.093,3.8932,0.096345
+Dreem healthy,35-49,n2_share,52.2,4,49.409,-2.7914,0.19486
+Dreem healthy,35-49,n2_share,52.2,5,54.249,2.0491,0.24234
+Dreem healthy,35-49,n3_share,20.4,1,15.989,-4.4106,0.022791
+Dreem healthy,35-49,n3_share,20.4,2,17.531,-2.8693,0.1481
+Dreem healthy,35-49,n3_share,20.4,3,13.154,-7.246,0.00077097
+Dreem healthy,35-49,n3_share,20.4,4,20.537,0.13742,0.95261
+Dreem healthy,35-49,n3_share,20.4,5,15.568,-4.832,0.010807
+Dreem healthy,35-49,rem_share,19.3,1,17.77,-1.5301,0.31359
+Dreem healthy,35-49,rem_share,19.3,2,19.552,0.25163,0.83968
+Dreem healthy,35-49,rem_share,19.3,3,22.185,2.8847,0.070279
+Dreem healthy,35-49,rem_share,19.3,4,21.987,2.6867,0.086032
+Dreem healthy,35-49,rem_share,19.3,5,23.117,3.8173,0.0074026
+Wearanize+,18-34,n1_share,6,1,6.2427,0.24274,0.61828
+Wearanize+,18-34,n1_share,6,2,8.9791,2.9791,3.0895e-07
+Wearanize+,18-34,n2_share,51.3,1,52.135,0.83479,0.49361
+Wearanize+,18-34,n2_share,51.3,2,52.824,1.5241,0.21636
+Wearanize+,18-34,n3_share,21.4,1,21.289,-0.11136,0.91968
+Wearanize+,18-34,n3_share,21.4,2,19.691,-1.7089,0.1304
+Wearanize+,18-34,rem_share,19.8,1,20.334,0.53383,0.50119
+Wearanize+,18-34,rem_share,19.8,2,18.506,-1.2942,0.098818

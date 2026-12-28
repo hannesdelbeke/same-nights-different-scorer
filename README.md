@@ -1,8 +1,8 @@
 # Who scored which group?
 
-Code, stage labels and results for the paper "Who Scored Which Group? Different Sleep Scorers Can Create False Group Differences" by Hannes Delbeke.
+Code, stage labels and results for the paper "Who Scored Which Group? An Often Unreported Detail That Can Create False Findings in Sleep Studies" by Hannes Delbeke.
 
-Most numbers in a sleep study are counted from labels that a trained person gave to 30-second pieces of the night, and every person has habits. If one person scores the patients and another the healthy group, a difference between the scorers can look like a difference between the groups. When we gave two random halves of the same group their own scorer, a false difference in deep sleep appeared in 13%, 43% and 63% of the tries in three public datasets, where 5% is normal. In 72 recent papers, 26% let a reader tell who scored which group.
+Most numbers in a sleep study are counted from labels that a trained person gave to 30-second pieces of the night, and every person has habits. If one person scores the patients and another the healthy group, a difference between the scorers can look like a difference between the groups. When we gave two random halves of the same group their own scorer, a false difference in deep sleep appeared in 13% of the tries in healthy adults and 43% in people with sleep apnea, where 5% is normal. The same healthy people also looked normal or abnormal against published normal values, depending on who had scored them. In 72 recent papers, 26% let a reader tell who scored which group.
 
 **Never give each group its own scorer, and always say who scored which group.**
 
@@ -42,13 +42,14 @@ Tables and figures with an S are in the supplement.
 |:--|:--|
 | `A`, `L_habits`, `ipa`, `ipa_repeat` | Table S1, Fig. S1, section S2 |
 | `B` | Fig. 2, Table S2 |
-| `C`, `C_all_25` | Fig. 3 |
+| `V` | Fig. 3, Table S8, healthy people against published normal values |
+| `C`, `C_all_25` | Fig. S4 |
 | `K` | Table 1, counted from `survey/sample.csv` |
 | `agreement` | kappa, one-sided disagreement, and the shift in Wearanize+ |
 | `M`, `P`, `Q`, `R` and their variants | the repair: Tables S3 to S5 and S7, Figs. S2 and S3 |
 | `U` and its variants | the cost of the repair: Table S6, and the estimates for 50 nights per half |
-| `D`, `F`, `G`, `H` | real comparisons: Tables S8 and S9, the ageing nights |
-| `N` and its variants, `O` | how easily published findings could change: Fig. S4, Table S10 |
+| `D`, `F`, `G`, `H` | real comparisons: Tables S10 and S11, the ageing nights |
+| `N` and its variants, `O` | how easily published findings could change: Fig. S5, Table S12 |
 | `J`, `L` and their variants | an earlier, simpler repair. A few numbers in the supplement still come from here |
 
 ## Reporting survey in `survey/`
