@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the five figures. python figures.py"""
+"""Draw the six figures. python figures.py"""
 import json
 from pathlib import Path
 import matplotlib
@@ -76,3 +76,20 @@ g = np.array([c[:, i, q].mean() - c[:, k, q].mean() for c in S.values() for i in
 a.text(0, 0.13, f"half of all pairs:\nwithin {half:.0f} min", ha="center", fontsize=7.5); a.set_yticks([]); a.spines["left"].set_visible(False); a.set_xlabel("Gap between two scorers' averages, min of deep sleep"); a.set_title("How far apart two scorers are", loc="left", fontsize=9)
 d = pd.read_csv(h.OUT / "N.csv"); v = d[d.counted].chance_if_different_scorers.clip(upper=0.4999); b.hist(100 * v, bins=np.arange(0, 51, 5), color=BLUE, edgecolor="white", lw=1)
 b.set_xlabel("Chance of losing significance, %"); b.set_ylabel(f"Findings, of {len(v)}"); b.set_title("If the groups had different scorers", loc="left", fontsize=9); b.tick_params(length=0); b.grid(axis="y", color=GRID, lw=0.5); b.set_axisbelow(True); f.tight_layout(w_pad=2); save(f, "gap_curve")
+
+# 6: when the repair lowers the error. One dot per measure, ordered pair of scorers and number of shared nights
+e = pd.read_csv(h.OUT / "Q.csv"); f, ax = plt.subplots(1, 3, figsize=(6.7, 2.3), sharex=True, sharey=True); g = np.array([0.02, 60])
+for a, (name, v) in zip(ax, e.groupby("dataset", sort=False)):
+    a.fill_between(g, g, 60, color=GRID, alpha=0.55, lw=0); a.plot(g, g, color=SOFT, lw=0.9, ls=(0, (3, 2))); a.axvline(1, color=SOFT, lw=0.8)
+    a.scatter(v.gap_in_se.clip(lower=0.03), v.error_after / v.claimed_se, s=8, color=BLUE, alpha=0.5, lw=0); a.set_xscale("log"); a.set_yscale("log"); a.set_xlim(0.025, 50); a.set_ylim(0.25, 40); a.tick_params(length=0, which="both"); a.minorticks_off()
+    a.set_xticks([0.1, 1, 10], ["0.1", "1", "10"]); a.set_yticks([1, 10], ["1", "10"]); a.set_title(name + (", the test" if name.startswith("ISRUC") else ""), loc="left", fontsize=9)
+ax[0].text(0.035, 14, "error got larger", fontsize=7.5, color=SOFT); ax[0].text(3, 0.32, "error got smaller", fontsize=7.5, color=SOFT); ax[0].set_ylabel("Error after the repair"); ax[1].set_xlabel("True gap between the two scorers (both in the repair's standard errors)"); f.tight_layout(w_pad=1); save(f, "repair_rule")
+
+# 4b: the same without the repair, for the short paper
+b = pd.read_csv(h.OUT / "B.csv"); b = b[~b.projected].set_index(["dataset", "measure"])
+f, ax = plt.subplots(1, 3, figsize=(6.7, 2.0), sharex=True, sharey=True)
+for a, (k, name) in zip(ax, (("n3", "Deep sleep (N3)"), ("n1", "Lightest sleep (N1)"), ("tst", "Total sleep"))):
+    v = [100 * b.loc[(d, k), "two_scorers"] for d in S]; a.barh(range(3), v, height=0.5, color=BLUE, zorder=2); a.axvline(5, color=INK, lw=0.9, ls=(0, (3, 2)), zorder=3)
+    for y, x in enumerate(v): a.text(x + 2.5, y, f"{x:.0f}%", va="center", fontsize=8, color=INK)
+    a.set_yticks(range(3), ["Dreem healthy", "Dreem apnea", "Wearanize+"]); a.set_ylim(2.5, -0.5); a.set_xlim(0, 100); a.set_xticks([0, 50, 100], ["0%", "50%", "100%"]); a.set_title(name, loc="left", fontsize=9); a.tick_params(length=0)
+ax[1].set_xlabel("Share of random splits with a false finding (dashed line: 5%, expected by chance)"); f.tight_layout(w_pad=1); save(f, "false_findings")

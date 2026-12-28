@@ -1,0 +1,6 @@
+dataset,setting,no_repair,one_side_mean,both_lowest,both_highest,both_worst,held_lowest,found_both,found_only_referee,found_all
+Dreem apnea,third person,0.24465,0.23434,0.044567,0.049983,0.071,0.93449,0.71586,0.63606,0.78137
+Dreem apnea,drifted first scorer,0.24329,0.40383,0.04655,0.0508,0.065,0.9353,0.7388,0.6335,0.77969
+Dreem apnea,drifted and noisy first scorer,0.24387,0.39447,0.0442,0.05025,0.071,0.93297,0.7144,0.6339,0.77982
+Wearanize+,drifted first scorer,0.71386,0.54721,0.0465,0.0575,0.06,0.9045,0.66664,0.43236,0.79021
+ISRUC-Sleep,drifted first scorer,0.17621,0.6095,0.043,0.057,0.064,0.94,0.70114,0.40186,0.79014

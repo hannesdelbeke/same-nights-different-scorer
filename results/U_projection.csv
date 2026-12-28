@@ -1,0 +1,22 @@
+dataset,measure,share_of_gap_kept,as_measured,noise_removed
+Dreem healthy,tst,0.82622,0.15865,0.1213
+Dreem healthy,waso,0.85195,0.3119,0.24015
+Dreem healthy,n1,0.73907,0.46095,0.26995
+Dreem healthy,n2,0.93984,0.42765,0.41425
+Dreem healthy,n3,0.91876,0.5048,0.4529
+Dreem healthy,rem,0.95663,0.4418,0.42345
+Dreem healthy,efficiency,0.81421,0.21445,0.15985
+Dreem apnea,tst,0.94433,0.12095,0.1108
+Dreem apnea,waso,0.94249,0.151,0.13355
+Dreem apnea,n1,0.9927,0.7629,0.76155
+Dreem apnea,n2,0.95071,0.38195,0.35775
+Dreem apnea,n3,0.96743,0.56495,0.54475
+Dreem apnea,rem,0.8914,0.1085,0.09655
+Dreem apnea,efficiency,0.94254,0.1653,0.15075
+Wearanize+,tst,0.99711,0.679,0.6655
+Wearanize+,waso,0.99481,0.9515,0.952
+Wearanize+,n1,0.97152,0.7525,0.73
+Wearanize+,n2,0.97747,0.2935,0.2965
+Wearanize+,n3,0.99045,0.648,0.629
+Wearanize+,rem,0.99077,0.7255,0.705
+Wearanize+,efficiency,0.99758,0.993,0.9905

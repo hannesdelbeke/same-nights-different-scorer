@@ -1,0 +1,4 @@
+dataset,"Q1 false, lowest measure","Q1 false, highest measure","Q1 false, worst direction",Q2 cases with gap over 1 SE,Q2 share better,cases with gap up to 1 SE,share better there,Q3 largest error in SE,Q4 largest real/claimed SE from 20,"Q5 held, lowest measure","no repair, mean","no repair, highest measure","gated, mean","gated, highest measure","repair, mean","easiest, measures over 10%","calmest, measures over 10%","quarter SD drift, measures over 10%","half SD drift, measures over 10%"
+Dreem apnea,0.04635,0.0504,0.067,442,1,118,0.09322,1.1359,1.2627,0.9342,0.24469,0.69635,0.077114,0.12805,0.048014,2,2,7,7
+Wearanize+,0.04,0.0705,0.08,70,1,0,,1.1002,1.1691,0.9115,0.71314,0.994,0.13364,0.443,0.053429,7,4,7,7
+ISRUC-Sleep,0.041,0.056,0.059,55,1,15,0.33333,0.92897,1.1989,0.9425,0.17786,0.664,0.096786,0.161,0.049357,2,1,7,7

@@ -1,20 +1,24 @@
-# Same nights, different scorer
+# Who scored which group?
 
-Code, stage labels and results for the paper "Same Nights, Different Scorer: How Much the Person Scoring Sleep Can Change a Study's Result, and How to Repair It" by Hannes Delbeke.
+Code, stage labels and results for the paper "Who Scored Which Group? Different Sleep Scorers Can Create False Group Differences" by Hannes Delbeke.
 
-Most numbers in a sleep study are counted from labels that a trained person gave to 30-second pieces of the night. This project measures what happens to a study's conclusion when another person labels the same nights. It uses public data only.
+Most numbers in a sleep study are counted from labels that a trained person gave to 30-second pieces of the night, and every person has habits. If one person scores the patients and another the healthy group, a difference between the scorers can look like a difference between the groups. When we gave two random halves of the same group their own scorer, a false difference in deep sleep appeared in 13%, 43% and 63% of the tries in three public datasets, where 5% is normal. In 72 recent papers, 26% let a reader tell who scored which group.
+
+**Never give each group its own scorer, and always say who scored which group.**
+
+![How often two random halves of the same group differed "significantly" when a different person had scored each half](figures/false_findings.png)
 
 ## Repair your own study
 
-If two people scored different groups, let the first person also score some random nights of the second group. Table I of the paper says how many: at least 20, and in larger studies about a fifth for total sleep and 40% to 60% for deep sleep. Then run:
+If your groups already had different scorers, the best fix is to let one person rescore everyone, in mixed order. If that's too much work, let one person rescore random nights of each group, at least 20 per group, without knowing the group. For deep sleep it takes far more to keep most real findings: 57 to 77 of every 100 nights. The supplement of the paper has the table and the steps. Then run:
 
 ```
 python scripts/repair.py table.csv
 ```
 
-The table has one row per night (one night per person) and the columns `group` (1 or 2), `scorer_a` and `scorer_b`, holding one sleep measure. The script learns from the shared nights how the first person's numbers follow the second's, estimates what the first person would have found in the whole second group, and adds the uncertainty to the test (the regression estimator for double sampling). Details are at the top of the file.
+The table has one row per night (one night per person) for one sleep measure, with the columns `group` (1 or 2), `original` (the first score) and `referee` (the new score, empty where there is none). The script estimates what the referee would have found in everyone, and adds the uncertainty to the test (the regression estimator for double sampling). It has been tested on scores where the answer was known, and on no published study yet.
 
-It works the same way for every sleep measure. Decide to use it before looking at the results.
+Decide to use it before looking at the results.
 
 ## Rebuild every number
 
@@ -24,33 +28,28 @@ You need Python 3.12. The download is under 15 MB, with no brain recordings, and
 python -m venv env && . env/bin/activate      # Windows: env\Scripts\activate
 pip install -r requirements.txt
 python scripts/get_scores.py                  # public score files, into ~/data or $SCORER_DATA
-python scripts/human_scorers.py               # all parts into results/, or name some: A B C D E F G H I J L M agreement ipa N O
+python scripts/human_scorers.py               # every part into results/, takes a few minutes
 python scripts/figures.py                     # into figures/, uses the Liberation Sans font if installed
 python survey/count.py
+python scripts/independent_check.py ~/data    # main results again, with code that a separate AI wrote from the text alone
 ```
 
-On 2026-12-27 this ran on Linux from an empty download folder and gave the same result files and PNG figures, byte for byte.
+On 2026-12-28 this gave the same result files, byte for byte, from freshly downloaded scores on Linux.
+
+Tables and figures with an S are in the supplement.
 
 | File in `results/` | In the paper |
 |:--|:--|
-| `A.csv`, `L_habits.csv`, `ipa.csv`, `ipa_repeat.csv` | Table A1, Fig. 2, section III-A |
-| `B.csv` | Fig. 3 (blue), Table A2 |
-| `C.csv`, `C_all_25.csv` | Fig. 4 |
-| `D.csv` | Table A4 and the tipping points |
-| `E.csv` | sleep trackers |
-| `F.csv`, `H.csv` | Table A5, the three scoring programs |
-| `G.csv`, `G_scorers.csv` | the eleven scorers of the ageing nights |
-| `M.csv` | Fig. 3 (white), Table A3, the repair, also when the groups really differ |
-| `M_nights.csv` | Table I, how many nights to rescore |
-| `N_curve.csv`, `N.csv`, `N_groups.csv` | Fig. 5, Table III, how easily published findings could change |
-| `O.csv` | test of the gap curve against real changes of scorer |
-| `J.csv`, `J_unequal.csv`, `L.csv`, `L_alternatives.csv`, `L_scaling.csv` | the earlier repair by subtraction, replaced by `M.csv` |
-| `L_shingles.csv` | nights needed in the shingles study, no longer in the paper |
-| `K.csv` | Table II, counted from `survey/sample.csv` |
-| `I.csv`, `I_shingles.csv` | an earlier version of the repair, replaced by `J.csv` |
-| `agreement.csv` | kappa, one-sided disagreement, and the shift in Wearanize+ |
-
-[analysis_plan.md](analysis_plan.md) holds the rules and every later change, with dates.
+| `A`, `L_habits`, `ipa`, `ipa_repeat` | Table S1, Fig. S1, section S2 |
+| `B` | Fig. 2, Table S2 |
+| `C`, `C_all_25` | Fig. 3 |
+| `K` | Table 1, counted from `survey/sample.csv` |
+| `agreement` | kappa, one-sided disagreement, and the shift in Wearanize+ |
+| `M`, `P`, `Q`, `R` and their variants | the repair: Tables S3 to S5 and S7, Figs. S2 and S3 |
+| `U` and its variants | the cost of the repair: Table S6, and the estimates for 50 nights per half |
+| `D`, `F`, `G`, `H` | real comparisons: Tables S8 and S9, the ageing nights |
+| `N` and its variants, `O` | how easily published findings could change: Fig. S4, Table S10 |
+| `J`, `L` and their variants | an earlier, simpler repair. A few numbers in the supplement still come from here |
 
 ## Reporting survey in `survey/`
 
@@ -78,12 +77,13 @@ The code is under the [MIT licence](LICENSE). The files in `data/` are derived f
 | restriction | Chen et al. 2026, [OSF mekxu](https://osf.io/mekxu/) | none stated | results only, the script downloads the scores |
 | Dreem | Guillot et al. 2020, [score files](https://github.com/Dreem-Organization/dreem-learning-evaluation) | MIT (repository) | results only |
 | Wearanize+ | Sikder et al. 2026, [score files](https://github.com/Niloy333/Wearanize_plus) | MIT (repository) | results only |
+| ISRUC-Sleep | Khalighi et al. 2016, [cohort I](https://sleeptight.isr.uc.pt) | see the source | results only, the script downloads the scores |
 | PSG-IPA | Alvarez-Estevez 2026, [PhysioNet](https://physionet.org/content/psg-ipa/1.0.0/) | CC BY 4.0 | results only |
 
 The programs are YASA 0.8.1 (BSD-3), U-Sleep through NIDRA 0.2.4 (MIT) and GSSC 0.0.9 (AGPL-3.0). They are installed separately and aren't part of this repository.
 
 ## How this was made
 
-Analysis code was written with an AI coding assistant (Claude Code, Anthropic) under the author's direction, and the AI read the papers of the survey. A separate AI reviewer recalculated the main numbers from the raw score files with its own code. No person has independently checked the analysis yet, so if you find a mistake, please open an issue.
+Analysis code was written with an AI coding assistant (Claude Code, Anthropic) under the author's direction, and the AI read the papers of the survey. A separate AI recalculated the main numbers with its own code (`scripts/independent_check.py`). No person has independently checked the analysis yet, so if you find a mistake, please open an issue.
 
 `findings.csv` lists the significant sleep differences in the papers where a reader can't tell who scored which group. The chances in `results/N.csv` apply only if a study's groups had different scorers. No paper in the survey says so, so they don't show that a finding is wrong. AI took the values from the papers and a second AI reader checked them, but no person has.

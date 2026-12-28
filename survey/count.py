@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Count Table II from sample.csv, with 95% Wilson intervals. Writes ../results/K.csv"""
+"""Count Table 1 of the paper from sample.csv, with 95% Wilson intervals. Writes ../results/K.csv"""
 import csv
 from pathlib import Path
 

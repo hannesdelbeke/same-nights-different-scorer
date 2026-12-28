@@ -43,4 +43,6 @@ if not (D / "dreem-scores/scorers").exists():
         n = m.name.split("/", 1)[-1]
         if m.isfile() and n.startswith("scorers/") and ".." not in n:
             f = D / "dreem-scores" / n; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(t.extractfile(m).read())
+if not (D / "isruc/100_2.txt").exists():
+    import get_isruc; get_isruc.main(D / "isruc")            # both scorers of ISRUC-Sleep cohort I
 print(len(jobs), "files ready in", D)

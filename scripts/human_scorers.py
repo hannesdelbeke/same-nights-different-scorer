@@ -2,7 +2,7 @@
 """Would a sleep study reach the same conclusion if another trained person had scored it?
 
 python human_scorers.py [A B C D E F G H I J L M agreement ipa N] default: all, writes results/*.csv and prints a summary
-Rules: "analysis_plan.md". Needs only score files, no EEG (get_scores.py fetches them).
+Needs only score files, no EEG (get_scores.py fetches them).
 """
 import itertools
 import json
@@ -313,7 +313,7 @@ def part_e(S):
 
 
 def part_f(S):
-    """Real rescorings by three algorithms (rescoring/score.py), same test, same epochs. Claims are fixed with the human scores first."""
+    """Real rescorings by three algorithms (reanalysis/score.py), same test, same epochs. Claims are fixed with the human scores first."""
     global SCORER
     rows = []
     for name in ("zoster", "temazepam", "mobile", "ageing"):
@@ -605,6 +605,165 @@ def part_n(S):
     return d.drop(columns=["pmcid", "doi"])
 
 
+def part_p(S):
+    """The repair before and after, on apnea against healthy. A's scores of every apnea night give the right answer."""
+    o, h = S["Dreem apnea"], S["Dreem healthy"]; n, k, D = len(o), 20, 1000; rng = np.random.default_rng(SEED); rows = []; m1 = len(h)
+    for q, m in enumerate(MAIN[:7]):
+        for a, b in itertools.permutations(range(o.shape[1]), 2):
+            x, y = o[:, a, q], o[:, b, q]; s = rng.permuted(np.tile(np.arange(n), (D, 1)), axis=1)[:, :k]; xs, ys = x[s], y[s]
+            dx, dy = xs - xs.mean(1, keepdims=True), ys - ys.mean(1, keepdims=True); ss = (dy ** 2).sum(1); beta = (dx * dy).sum(1) / ss; far = y.mean() - ys.mean(1)
+            mean2 = xs.mean(1) + beta * far; res = ((dx - beta[:, None] * dy) ** 2).sum(1) / (k - 2); v2 = res * (1 / k - 1 / n + far ** 2 / ss) + xs.var(1, ddof=1) / n
+            wrong = []
+            for t in range(h.shape[1]):
+                g = h[:, t, q]; v1 = g.var(ddof=1) / m1; said = lambda e, w, d: np.sign(e) * (2 * stats.t.sf(abs(e) / np.sqrt(v1 + w), (v1 + w) ** 2 / (v1 ** 2 / (m1 - 1) + w ** 2 / d)) < 0.05)
+                truth = said(x.mean() - g.mean(), x.var(ddof=1) / n, n - 1)
+                wrong.append([float(said(y.mean() - g.mean(), y.var(ddof=1) / n, n - 1) != truth), (said(mean2 - g.mean(), v2, k - 2) != truth).mean(), (said(xs.mean(1) - g.mean(), xs.var(1, ddof=1) / k, k - 1) != truth).mean()])
+            w = np.mean(wrong, 0); rows.append({"measure": m, "scorer_a": a + 1, "scorer_b": b + 1, "right_mean": x.mean(), "error_before": abs(y.mean() - x.mean()), "error_after": abs(mean2 - x.mean()).mean(), "error_after_95": np.percentile(abs(mean2 - x.mean()), 95), "error_without_b": abs(xs.mean(1) - x.mean()).mean(), "wrong_before": w[0], "wrong_after": w[1], "wrong_without_b": w[2]})
+    d = pd.DataFrame(rows); d["better"] = d.error_after < d.error_before; d["halved"] = d.error_after <= d.error_before / 2
+    r = d.groupby("measure", sort=False).agg({**{c: "mean" for c in ("error_before", "error_after", "error_after_95", "error_without_b", "wrong_before", "wrong_after", "wrong_without_b")}, "better": "sum", "halved": "sum"}).reset_index()
+    r.to_csv(OUT / "P_summary.csv", index=False, float_format="%.5g"); print("\n== P_summary\n", r.round(3).to_string(index=False)); return d
+
+
+def isruc():
+    """ISRUC-Sleep cohort I, 100 people with sleep disorders, two scorers. Used only to test the repair rules."""
+    code = {"0": 0, "1": 1, "2": 2, "3": 3, "5": 4}; out = []
+    for i in range(1, 101):
+        two = [[code.get(v, -1) for v in (DATA / f"isruc/{i}_{s}.txt").read_text().split()] for s in (1, 2)]; n = min(map(len, two)); out.append(np.array([two[0][:n], two[1][:n]]))
+    return cube(out)
+
+
+def part_q(S):
+    """Rules for the repair, found on Dreem apnea and Wearanize+ and tested on ISRUC-Sleep. The supplement lists the pass marks."""
+    D, err, rate = 1000, [], []; rng = np.random.default_rng(SEED)
+    for name, c in {"Dreem apnea": S["Dreem apnea"], "Wearanize+": S["Wearanize+"], "ISRUC-Sleep": isruc()}.items():
+        n, p, _ = c.shape; n1 = n // 2; wake = c[:, :, 1].mean(1); calm, rest = np.flatnonzero(wake <= np.median(wake)), np.flatnonzero(wake > np.median(wake)); print(name, c.shape)
+        for q, m in enumerate(MAIN[:7]):
+            for a, b in itertools.permutations(range(p), 2):
+                x, y = c[:, a, q], c[:, b, q]; gap = abs(x.mean() - y.mean()); base = {"dataset": name, "measure": m, "scorer_a": a + 1, "scorer_b": b + 1, "gap": gap}
+                for k in (10, 20, 30, 40, 60):
+                    if k <= n - 5:
+                        s = rng.permuted(np.tile(np.arange(n), (D, 1)), axis=1)[:, :k]; xs, ys = x[s], y[s]; dx, dy = xs - xs.mean(1, keepdims=True), ys - ys.mean(1, keepdims=True); ss = (dy ** 2).sum(1); beta = (dx * dy).sum(1) / ss; far = y.mean() - ys.mean(1)
+                        e = xs.mean(1) + beta * far - x.mean(); se = np.sqrt(((dx - beta[:, None] * dy) ** 2).sum(1) / (k - 2) * (1 / k - 1 / n + far ** 2 / ss)); err.append({**base, "shared": k, "error_after": abs(e).mean(), "claimed_se": se.mean(), "real_se": np.sqrt((e ** 2).mean())})
+                z = rng.permuted(np.tile(np.arange(n), (D, 1)), axis=1); g1, g2 = z[:, :n1], z[:, n1:]; k = 20; sd = x.std(ddof=1); cc = np.concatenate([c, c]); cc[n:, a, q] += sd / 2; quarter = np.concatenate([c, c]); quarter[n:, a, q] += sd / 4
+                f = lambda g, c=c: regression(c, a, b, q, g1, g[:, :k], g[:, k:]); sig = lambda v: (v < 0.05).mean(); easy = np.take_along_axis(g2, np.argsort(abs(x[g2] - y[g2]), 1), 1); quiet = np.take_along_axis(g2, np.argsort(wake[g2], 1), 1)
+                fixed, none = f(g2), welch(x[g1], y[g2]); d = x[g2[:, :k]] - y[g2[:, :k]]; clear = 2 * stats.t.sf(abs(d.mean(1)) / d.std(1, ddof=1) * np.sqrt(k), k - 1) < 0.05
+                held = [regression(c, a, b, q, i, j[:, :k], j[:, k:], true=x[p1].mean() - x[p2].mean()) for p1, p2 in ((calm, rest), (rest, calm)) for i, j in [(p1[rng.integers(0, len(p1), (D, 30))], p2[rng.integers(0, len(p2), (D, 30))])]]
+                rate.append({**base, "no_repair": sig(none), "repair": sig(fixed), "repair_if_gap_clear": sig(np.where(clear, fixed, none)), "easiest_nights": sig(f(easy)), "calmest_nights": sig(f(quiet)), "drift_quarter_sd": sig(f(g2 + n, quarter)), "drift_half_sd": sig(f(g2 + n, cc)), "held": np.mean(held)})
+    e, r = pd.DataFrame(err), pd.DataFrame(rate); e["gap_in_se"] = e.gap / e.claimed_se; e["better"] = e.error_after < e.gap; r.to_csv(OUT / "Q_rates.csv", index=False, float_format="%.5g"); rows = []
+    for name, v in e.groupby("dataset", sort=False):
+        w = r[r.dataset == name]; by = w.groupby("measure").mean(numeric_only=True); big, small = v[v.gap_in_se > 1], v[v.gap_in_se <= 1]
+        rows.append({"dataset": name, "Q1 false, lowest measure": by.repair.min(), "Q1 false, highest measure": by.repair.max(), "Q1 false, worst direction": w.repair.max(), "Q2 cases with gap over 1 SE": len(big), "Q2 share better": big.better.mean(), "cases with gap up to 1 SE": len(small), "share better there": small.better.mean(),
+                     "Q3 largest error in SE": (v.error_after / v.claimed_se).max(), "Q4 largest real/claimed SE from 20": (v.real_se / v.claimed_se)[v.shared >= 20].max(), "Q5 held, lowest measure": by.held.min(), "no repair, mean": w.no_repair.mean(), "no repair, highest measure": by.no_repair.max(), "gated, mean": w.repair_if_gap_clear.mean(), "gated, highest measure": by.repair_if_gap_clear.max(), "repair, mean": w.repair.mean(),
+                     "easiest, measures over 10%": (by.easiest_nights > 0.1).sum(), "calmest, measures over 10%": (by.calmest_nights > 0.1).sum(), "quarter SD drift, measures over 10%": (by.drift_quarter_sd > 0.1).sum(), "half SD drift, measures over 10%": (by.drift_half_sd > 0.1).sum()})
+    out = pd.DataFrame(rows); out.to_csv(OUT / "Q_summary.csv", index=False, float_format="%.5g"); print("\n== Q_summary\n", out.set_index("dataset").T.round(3).to_string()); return e
+
+
+def both_sides(new1, old1, s1, new2, old2, s2, plant=0.0, true=None):
+    """A referee rescored nights s1 of group 1 and s2 of group 2. new: referee's values, old: the original scorer's, splits x people. p values, or the share of intervals that hold true."""
+    out = []
+    for new, old, k in ((new1, old1, s1), (new2, old2, s2)):
+        n = old.shape[1]; xs, ys = new[:, :k], old[:, :k]; dx, dy = xs - xs.mean(1, keepdims=True), ys - ys.mean(1, keepdims=True); ss = (dy ** 2).sum(1); beta = (dx * dy).sum(1) / ss; far = old.mean(1) - ys.mean(1)
+        out.append((xs.mean(1) + beta * far, ((dx - beta[:, None] * dy) ** 2).sum(1) / (k - 2) * (1 / k - 1 / n + far ** 2 / ss) + xs.var(1, ddof=1) / n, k - 2))
+    (m1, v1, d1), (m2, v2, d2) = out; e, se, df = m1 - m2 + plant, np.sqrt(v1 + v2), (v1 + v2) ** 2 / (v1 ** 2 / d1 + v2 ** 2 / d2)
+    return 2 * stats.t.sf(abs(e / se), df) if true is None else (abs(e - true) < stats.t.isf(0.025, df) * se).mean()
+
+
+def part_r(S):
+    """One referee rescores random nights of both groups."""
+    D, k, N, rows, rng = 1000, 20, 30, [], np.random.default_rng(SEED); one = []
+    for name, c in {"Dreem apnea": S["Dreem apnea"], "Wearanize+": S["Wearanize+"], "ISRUC-Sleep": isruc()}.items():
+        n, p, _ = c.shape; n1 = n // 2; wake = c[:, :, 1].mean(1); calm, rest = np.flatnonzero(wake <= np.median(wake)), np.flatnonzero(wake > np.median(wake))
+        jobs = [("third person", *t) for t in itertools.permutations(range(p), 3)] + [("drifted first scorer", a, b, a) for a, b in itertools.permutations(range(p), 2)] + [("drifted and noisy first scorer", *t) for t in itertools.permutations(range(p), 3)]
+        for q, m in enumerate(MAIN[:7]):
+            for setting, a, b, r in jobs:
+                A, B, C = c[:, a, q], c[:, b, q], c[:, r, q]; sd = A.std(ddof=1)
+                if setting != "third person":
+                    C = C - C.mean() + A.mean() + sd / 2
+                z = rng.permuted(np.tile(np.arange(n), (D, 1)), axis=1); g1, g2 = z[:, :n1], z[:, n1:]; plant = 2.8 * np.sqrt(C.var(ddof=1) * (1 / n1 + 1 / (n - n1))); hit = lambda v: (v < 0.05).mean(); held = []
+                for i, j in ((calm, rest), (rest, calm)):
+                    x, y = i[rng.integers(0, len(i), (D, N))], j[rng.integers(0, len(j), (D, N))]; held.append(both_sides(C[x], A[x], k, C[y], B[y], k, true=C[i].mean() - C[j].mean()))
+                w = np.zeros((2 * n, 2, 1)); w[:n, 0, 0], w[n:, 0, 0], w[:n, 1, 0], w[n:, 1, 0] = A, C, B, B
+                rows.append({"dataset": name, "setting": setting, "measure": m, "scorer_1": a + 1, "scorer_2": b + 1, "referee": r + 1, "no_repair": hit(welch(A[g1], B[g2])), "false_one_side": hit(regression(w, 0, 1, 0, g1, g2[:, :k] + n, g2[:, k:] + n)), "false_both": hit(both_sides(C[g1], A[g1], k, C[g2], B[g2], k)), "held": np.mean(held),
+                             "found_both": hit(both_sides(C[g1], A[g1], k, C[g2], B[g2], k, plant)), "found_only_referee_nights": hit(welch(C[g1[:, :k]] + plant, C[g2[:, :k]])), "found_all_by_referee": hit(welch(C[g1] + plant, C[g2]))})
+            for a, b in itertools.permutations(range(p), 2):
+                x, y = c[:, a, q], c[:, b, q]
+                for u in (10, 20, 30, 40):
+                    s = rng.permuted(np.tile(np.arange(n), (D, 1)), axis=1)[:, :u]; xs, ys = x[s], y[s]; dx, dy = xs - xs.mean(1, keepdims=True), ys - ys.mean(1, keepdims=True); ss = (dy ** 2).sum(1); be = (dx * dy).sum(1) / ss; far = y.mean() - ys.mean(1)
+                    e = abs(xs.mean(1) + be * far - x.mean()); se = np.sqrt(((dx - be[:, None] * dy) ** 2).sum(1) / (u - 2) * (1 / u - 1 / n + far ** 2 / ss)).mean(); g = abs(x.mean() - y.mean()); one.append({"dataset": name, "gap_in_se": g / se, "single_worse": (e > g).mean()})
+    o = pd.DataFrame(one); o["gap"] = pd.cut(o.gap_in_se, [0, 1, 1.5, 2, 3, 1000], labels=["under 1", "1 to 1.5", "1.5 to 2", "2 to 3", "over 3"]); t = o.groupby("gap", observed=True).single_worse.agg(["size", "mean", "max"]).reset_index(); t.to_csv(OUT / "R_single.csv", index=False, float_format="%.5g"); print(t.round(3).to_string(index=False))
+    d = pd.DataFrame(rows); by = d.groupby(["dataset", "setting", "measure"], sort=False).mean(numeric_only=True); g = by.groupby(["dataset", "setting"], sort=False)
+    out = pd.DataFrame({"no_repair": g.no_repair.mean(), "one_side_mean": g.false_one_side.mean(), "both_lowest": g.false_both.min(), "both_highest": g.false_both.max(), "both_worst": d.groupby(["dataset", "setting"], sort=False).false_both.max(), "held_lowest": g.held.min(), "found_both": g.found_both.mean(), "found_only_referee": g.found_only_referee_nights.mean(), "found_all": g.found_all_by_referee.mean()}).reset_index()
+    out.to_csv(OUT / "R_summary.csv", index=False, float_format="%.5g"); print("\n== R_summary\n", out.round(3).to_string(index=False)); return d
+
+
+LABS = {"tst": (388.4, 400.8, 158), "efficiency": (84.8, 86.6, 147), "waso": (43.8, 52.6, 94), "n1_share": (7.3, 8.5, 104), "n2_share": (50.2, 52.6, 104), "n3_share": (19.0, 21.8, 107), "rem_share": (18.5, 19.6, 108)}     # Boulos 2019, table 2: 95% interval and number of healthy groups
+
+
+def wider(e, se, sd, v, df=50):
+    """p value once the spread between scorers (sd, with v degrees of freedom) is added to the standard error."""
+    a, b = np.square(se), sd ** 2
+    return 2 * stats.t.sf(np.abs(e) / np.sqrt(a + b), (a + b) ** 2 / (a ** 2 / df + b ** 2 / v))
+
+
+def part_s(S):
+    """Published findings whose groups had different scorers, with the scorer spread added to the margin of error."""
+    rng, D, rows = np.random.default_rng(SEED), 2000, []; spread = lambda m: (LABS[m][1] - LABS[m][0]) / 3.92 * np.sqrt(LABS[m][2])
+    for name, c in {**S, "ISRUC-Sleep": isruc()}.items():
+        sd, v = gap_sd(S, name if name in S else None); n, p, _ = c.shape; n1 = n // 2
+        for m in ("tst", "waso", "n1", "n2", "n3", "rem", "efficiency", "n1_share", "n2_share", "n3_share", "rem_share"):
+            q, r = M.index(m), []
+            for a, b in itertools.permutations(range(p), 2):
+                z = rng.permuted(np.tile(np.arange(n), (D, 1)), axis=1); x, y = c[:, a, q][z[:, :n1]], c[:, b, q][z[:, n1:]]; e, se = x.mean(1) - y.mean(1), np.sqrt(x.var(1, ddof=1) / n1 + y.var(1, ddof=1) / (n - n1)); r.append([(2 * stats.t.sf(abs(e / se), n - 2) < 0.05).mean(), (wider(e, se, sd[q], v, n - 2) < 0.05).mean(), (wider(e, se, spread(m) * np.sqrt(2), 90, n - 2) < 0.05).mean() if m in LABS else np.nan])
+            rows.append({"dataset": name, "measure": m, "false_before": np.mean(r, 0)[0], "false_after": np.mean(r, 0)[1], "false_after_lab": np.mean(r, 0)[2], "worst_pair_lab": np.max(r, 0)[2], "worst_pair_after": np.max(r, 0)[1]})
+    k = pd.DataFrame(rows); k.to_csv(OUT / "S_check.csv", index=False, float_format="%.5g"); print("\n== S_check\n", k.groupby("dataset", sort=False).agg({"false_before": "mean", "false_after": ["mean", "max"], "worst_pair_after": "max", "false_after_lab": ["mean", "max"], "worst_pair_lab": "max"}).round(3).to_string())
+    d = pd.read_csv(HERE.parent / "survey/different_scorers.csv"); sd, v = gap_sd(S); d["difference"] = d.average_2 - d.average_1; norm = d.against == "norms"
+    d["scorer_spread"] = d.measure.map(lambda m: sd[M.index(m)]) * np.where(norm, np.sqrt(0.5), 1); other = ~d.compared_with.str.contains(r"\bown\b"); lab = d.measure.map(spread).where(other); d["lab_spread"] = lab * np.where(norm, 1, np.sqrt(2))
+    d["p_before"] = wider(d.difference, d.se, 0 * d.se, v, 30); d["p_scorer"] = wider(d.difference, d.se, d.scorer_spread, v, 30); d["p_lab"] = wider(d.difference, d.se, d.lab_spread, 90, 30); t = stats.t.isf(0.025, v)
+    d["half_interval_after"] = 2.1 * np.hypot(d.se, d.scorer_spread); d["verdict"] = np.select([(d.p_scorer < 0.05) & (d.p_lab < 0.05), d.p_scorer < 0.05], ["holds", "holds for the scorer only"], "no longer supported")
+    return d.drop(columns=["pmcid", "doi", "se_from"])
+
+
+def part_u(S):
+    """Added after an outside review: nights to rescore when a referee does both groups, false findings at 50 per half with the noise taken out of the gap, and how the chances in part N depend on the spread."""
+    rng = np.random.default_rng(SEED); need, proj = [], []; D = 1000; sets = {**S, "ISRUC-Sleep": isruc()}
+    for name, c in sets.items():
+        n, s, _ = c.shape
+        for q, m in enumerate(MAIN[:7]):
+            pairs = list(itertools.permutations(range(s), 2)); r2 = np.mean([np.corrcoef(c[:, a, q], c[:, b, q])[0, 1] for a, b in itertools.combinations(range(s), 2)]) ** 2
+            found = lambda N, k: stats.norm.sf(1.96 - 2.8 / np.sqrt(r2 + (1 - r2) * N * (1 / k + (1 / k - 1 / N) / (k - 3)))); r = {"dataset": name, "measure": m, "r2": r2}
+            for N in (50, 100, 200):
+                k = next(k for k in range(4, N + 1) if found(N, k) >= 0.7); r[f"needed_of_{N}"] = k; r[f"found_with_20_of_{N}"] = found(N, 20)
+                if N < 200:                                        # check by simulation: B scored everything, A rescored k (or 20) nights of each group
+                    for tag, u in (("needed", k), ("20", 20)):
+                        hit = []
+                        for a, b in pairs:
+                            z = rng.integers(0, n, (D, 2 * N)); g1, g2 = z[:, :N], z[:, N:]; A, B = c[:, a, q], c[:, b, q]; plant = 2.8 * np.sqrt(A.var(ddof=1) * 2 / N); hit.append((both_sides(A[g1], B[g1], u, A[g2], B[g2], u, plant) < 0.05).mean())
+                        r[f"simulated_{tag}_of_{N}"] = np.mean(hit)
+            r.update({f"referee_only_of_{N}": next(k for k in range(1, N + 1) if stats.norm.sf(1.96 - 2.8 * np.sqrt(k / N)) >= 0.7) for N in (50, 100, 200)}); need.append(r)
+    for name, c in S.items():
+        n, s, _ = c.shape
+        for q, m in enumerate(MAIN[:7]):
+            x = c[:, :, q]; res = x - x.mean(1, keepdims=True) - x.mean(0, keepdims=True) + x.mean(); mean = x.mean(0).var(ddof=1); noise = (res ** 2).sum() / ((n - 1) * (s - 1)) / n; keep = np.sqrt(max(mean - noise, 0) / mean); w = c.copy(); w[:, :, q] = x - (1 - keep) * (x.mean(0) - x.mean())
+            f = lambda c: np.mean([false_rate(c, a, b, q, rng, 50, 50, 1.0, True) for a, b in itertools.permutations(range(s), 2)]); proj.append({"dataset": name, "measure": m, "share_of_gap_kept": keep, "as_measured": f(c), "noise_removed": f(w)})
+    few = []                                                   # is there a smallest safe number of nights? groups 1 and 2 by different scorers, a referee who isn't either of them (or who has changed by half an SD)
+    for name in ("Dreem apnea", "Wearanize+", "ISRUC-Sleep"):
+        c = sets[name]; n, s, _ = c.shape; n1 = n // 2; jobs = list(itertools.permutations(range(s), 3)) if s > 2 else [(0, 1, 0), (1, 0, 1), (0, 0, 1), (1, 1, 0)]
+        for q, m in enumerate(MAIN[:7]):
+            for k in (5, 8, 10, 15, 20, 25, 40):
+                if k <= n1:
+                    v = []
+                    for a, b, r in jobs:
+                        z = rng.permuted(np.tile(np.arange(n), (4000 if s == 2 else 1000, 1)), axis=1); g1, g2 = z[:, :n1], z[:, n1:]; A, B, C = c[:, a, q], c[:, b, q], c[:, r, q]; v.append((both_sides(C[g1], A[g1], k, C[g2], B[g2], k) < 0.05).mean())
+                    few.append({"dataset": name, "measure": m, "nights_per_group": k, "false": np.mean(v), "worst_job": max(v)})
+    t = pd.DataFrame(few).groupby(["dataset", "nights_per_group"], sort=False).agg(lowest=("false", "min"), highest=("false", "max"), worst_job=("worst_job", "max")).reset_index(); few = t
+    sd, dfs = gap_sd(S); d = pd.read_csv(HERE.parent / "results/N.csv"); d = d[d.counted.astype(bool)]; i = d.measure.map(M.index).to_numpy(); lo, hi = np.sqrt(dfs / stats.chi2.isf([0.025, 0.975], dfs)); rows = []
+    for tag, z in (("low end of the spread", lo), ("as estimated", 1.0), ("high end of the spread", hi)):
+        v = stats.t(dfs).cdf((1.96 * d.se - d["difference"].abs()) / (sd[i] * z)); rows.append({"spread": tag, "times": z, "all": v.mean(), **{k: v[(d.design == k).to_numpy()].mean() for k in d.design.unique()}})
+    for nm, r in (("nights", need), ("projection", proj), ("spread", rows), ("few_nights", few)):
+        pd.DataFrame(r).to_csv(OUT / f"U_{nm}.csv", index=False, float_format="%.5g"); print(f"\n== U_{nm}\n", pd.DataFrame(r).round(3).to_string(index=False))
+    return pd.DataFrame(need)
+
+
 def agreement(S):
     """Cohen's kappa per pair over all pieces, and the time shift at which two scorers match best."""
     def kappa(a, b):
@@ -654,12 +813,12 @@ def ipa():
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "L", "M", "agreement", "ipa", "N", "O"]
+    want = sys.argv[1:] or ["A", "B", "C", "D", "F", "G", "H", "J", "L", "M", "agreement", "ipa", "N", "O", "P", "Q", "R", "U"]   # E, I and S are no longer behind the paper, run them by name
     OUT.mkdir(exist_ok=True); S = {k: f() for k, f in SETS.items()}
     names = [f.stem[:8] for f in sorted((DATA / "dreem-scores/scorers/dodh/scorer_1").glob("*.json"))]
     assert len(names) == len(S["Dreem healthy"]); ODD[:] = [names.index("095d6e40"), names.index("aa160c78")]
     print({k: v.shape for k, v in S.items()})
     pd.set_option("display.width", 250, "display.max_columns", 40, "display.max_rows", 500)
     for w in want:
-        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "L": part_l, "M": part_m, "N": part_n, "O": part_o, "agreement": agreement}[w](S)
+        r = ipa() if w == "ipa" else {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e, "F": part_f, "G": part_g, "H": part_h, "I": part_i, "J": part_j, "L": part_l, "M": part_m, "N": part_n, "O": part_o, "P": part_p, "Q": part_q, "R": part_r, "S": part_s, "U": part_u, "agreement": agreement}[w](S)
         r.to_csv(OUT / f"{w}.csv", index=False, float_format="%.5g"); print(f"\n== {w}\n", r.round(3).to_string(index=False))
