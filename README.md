@@ -2,7 +2,7 @@
 
 Code, stage labels and results for the paper "Who Scored Which Group? An Often Unreported Detail That Can Create False Findings in Sleep Studies" by Hannes Delbeke.
 
-Most numbers in a sleep study are counted from labels that a trained person gave to 30-second pieces of the night, and every person has habits. If one person scores the patients and another the healthy group, a difference between the scorers can look like a difference between the groups. When we gave two random halves of the same group their own scorer, a false difference in deep sleep appeared in 13% of the tries in healthy adults and 43% in people with sleep apnea, where 5% is normal. The same healthy people also looked normal or abnormal against published normal values, depending on who had scored them. In 72 recent papers, 26% let a reader tell who scored which group.
+Most numbers in a sleep study are counted from labels that a trained person gave to 30-second pieces of the night, and every person has habits. If one person scores the patients and another the healthy group, a difference between the scorers can look like a difference between the groups. When we gave two random halves of the same group their own scorer, a false difference in deep sleep appeared in 13% of the tries in healthy adults and 43% in people with sleep apnea, averaged over pairs of scorers. Normal is 5%. The same healthy people also did or didn't differ significantly from published normal values, depending on who had scored them. In 72 recent papers, 26% let a reader tell who scored which group.
 
 **Never give each group its own scorer, and always say who scored which group.**
 
@@ -10,7 +10,7 @@ Most numbers in a sleep study are counted from labels that a trained person gave
 
 ## Repair your own study
 
-If your groups already had different scorers, the best fix is to let one person rescore everyone, in mixed order. If that's too much work, let one person rescore random nights of each group, at least 20 per group, without knowing the group. For deep sleep it takes far more to keep most real findings: 57 to 77 of every 100 nights. The supplement of the paper has the table and the steps. Then run:
+If your groups already had different scorers, the best fix is to let one person score every night again from the unscored recordings, in mixed order. If that's too much work, let one person rescore random nights of each group, at least 20 per group, without knowing the group. For deep sleep it takes far more to keep most real findings: 57 to 77 of every 100 nights. The supplement of the paper has the table and the steps. Then run:
 
 ```
 python scripts/repair.py table.csv
@@ -34,7 +34,7 @@ python survey/count.py
 python scripts/independent_check.py ~/data    # main results again, with code that a separate AI wrote from the text alone
 ```
 
-On 2026-12-28 this gave the same result files, byte for byte, from freshly downloaded scores on Linux.
+On 2026-12-29 this gave the same result files and figures, byte for byte, from freshly downloaded scores on Linux.
 
 Tables and figures with an S are in the supplement.
 
@@ -54,7 +54,7 @@ Tables and figures with an S are in the supplement.
 
 ## Reporting survey in `survey/`
 
-`sample.csv` lists the 165 papers in the order they were drawn, whether each was eligible, what it reports, and the sentence behind that. Two AI readers coded them separately (`first_reader.csv`, `second_reader.csv`), and no person has checked it. `fetch.py` made the draw. The database keeps growing, so a new draw will differ.
+`sample.csv` lists the 165 papers in the order they were drawn, whether each was eligible, what it reports, and the sentence behind that. Two AI readers coded them separately (`first_reader.csv`, `second_reader.csv`), and no person has checked it. A fourth AI reading, asked to prove the answers wrong, changed none. `fetch.py` made the draw. The database keeps growing, so a new draw will differ.
 
 ## Stage labels in `data/`
 
