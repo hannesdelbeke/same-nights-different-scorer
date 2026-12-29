@@ -1,0 +1,19 @@
+README.md
+  s_57c0ebea0166c5::t_ed41bfb705ab8b 5,13,37,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "603302619e7f70864ee7231bd1b64646d9b48052",
+  "prompts": {},
+  "sessions": {
+    "s_57c0ebea0166c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_57c0ebea0166c5",
+        "model": "unknown"
+      },
+      "human_author": "Hannes Delbeke <3758308+hannesdelbeke@users.noreply.github.com>"
+    }
+  }
+}
